@@ -1,6 +1,6 @@
-# Data (keep the README only)
+# Data (keep the DATA only)
 data/*
-!data/README.md
+!data/DATA.md
 
 # Secrets and models
 .env
