@@ -1,5 +1,24 @@
-data/
+# Data (keep the README only)
+data/*
+!data/README.md
+
+# Secrets and models
 .env
 *.gguf
+
+# Python
 .venv/
 __pycache__/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
