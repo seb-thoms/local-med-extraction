@@ -1,6 +1,6 @@
 # Data
 
-Data files are not committed to Git. Download them locally into this folder.
+Data files are not committed to Git.
 
 ## CASI (medication annotations)
 
