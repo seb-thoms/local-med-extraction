@@ -22,7 +22,6 @@ first (dose vs. frequency, discontinued/negated medications), and whether light 
 2. Which fields and phenomena fail first as models shrink? (per-field F1, perturbation set)
 3. Does single-stage constrained JSON hurt accuracy vs. two-stage (free text, then structure)?
 4. Does QLoRA on 50–303 notes close the gap, and does the gain survive 4-bit quantization and cross-domain transfer?
-5. How often do models hallucinate values, does a grounding check catch them, and what are CPU speed/memory costs?
 
 ---
 
@@ -97,7 +96,6 @@ Each note maps to a list of medications:
 - **Local reference:** Llama 3.1 8B Instruct (optional: Llama 2 7B as a link to Wiest et al., 2024)
 - **Cloud upper bound:** one API model, CASI and MTSamples only
 - **Rule-based baseline:** medSpaCy drug detection + regex for dose/route/frequency, built on the dev split only
-- **Stretch:** Bio_ClinicalBERT token classifier trained on n2c2
 
 **Experiment matrix:** {5 small models + 8B} × {zero-shot, few-shot} × {single-stage, two-stage} × {grounding on/off},
 on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus rules, cloud, and fine-tuned runs.
@@ -129,29 +127,18 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
   8B, and cloud; report in-domain (n2c2) and cross-domain (CASI, MTSamples) separately.
 - Test the scorer and normalization before running large experiments.
 
----
 
-## 9. Manual work (humans)
 
-- Schema and annotation guidelines
-- ~50 MTSamples notes labeled; ~20% double-labeled, with Cohen's kappa
-- ~100 perturbation items labeled (e.g., "continue aspirin" -> "stopped aspirin")
-- Error analysis: ~200 errors sorted into missed item / wrong value / hallucinated value / format error / negation-status error
+## 9. Team ownership
 
-Claude Code can help build label templates, a perturbation candidate generator, and the agreement calculation.
+- **Celine:** Data and annotation
+- **Swaroop:** Baselines and fine-tuning
+- **Akash:** Pipeline and inference
+- **Sebastian:** Evaluation and analysis
 
 ---
 
-## 10. Team ownership
-
-- **A:** Data and annotation
-- **B:** Baselines and fine-tuning
-- **C:** Pipeline and inference
-- **D:** Evaluation and analysis
-
----
-
-## 11. Milestones
+## 10. Milestones
 
 - **Week 1 (Nov 2–8):** CASI downloaded and format documented; dev/test split fixed; schema agreed; one CASI snippet -> JSON end to end; scorer with tests; rule baseline started.
 - **Week 2 (Nov 9–15):** all prompting runs on CASI test; rule baseline done; cloud upper bound; MTSamples labels and perturbation set; **Nov 13 n2c2 decision gate**.
