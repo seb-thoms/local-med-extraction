@@ -320,9 +320,6 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
   Proposal: Celine hand-completes the missing fields for the dev snippets used as few-shot examples, stored
   separately from the released gold and used only as prompt examples (never scored).
 
-- **medspaCy on Python 3.12:** not yet verified. Check when it is first added to `environment.yml`
-  (rule baseline); if it doesn't work, the team decides between 3.11 and a separate baseline environment.
-
 Resolved decisions are listed in §14.
 
 ---
@@ -342,4 +339,4 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D6 | Nov 12 | n2c2 `dose` = `Strength` + `Dosage` joined into one value per mention | Mirrors CASI dosage spans ("300 mg 2 tablets") |
 | D7 | Nov 12 | CASI split = released 5 dev / 100 test per task; `casi_attr_0004` quarantined from all dev use | Test sets identical to Agrawal et al. (2022); cost: only 9 usable dev snippets for prompts, few-shot, and rules |
 | D8 | Nov 12 | Schema defined as Pydantic v2 models; constrained-decoding JSON Schema generated from them | One source of truth for prompting, decoding, fine-tuning targets, and scoring |
-| D9 | Nov 12 | Python 3.12; one conda env `medext` from the committed `environment.yml`; packages via its `pip:` section, pinned `==`; every new package added to the file in the same commit | Four members' agents add packages in parallel; one file keeps environments identical (reproducibility). medspaCy on 3.12 not yet verified (§13) |
+| D9 | Nov 12 | Python 3.12; one conda env `medext` from the committed `environment.yml`; packages via its `pip:` section, pinned `==`; every new package added to the file in the same commit | Four members' agents add packages in parallel; one file keeps environments identical (reproducibility). medspaCy 1.3.1 (spaCy 3.8.18) verified on Python 3.12, Nov 12 |
