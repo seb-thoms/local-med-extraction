@@ -1,0 +1,341 @@
+# SPEC.md — Technical Specification
+
+Companion to `CLAUDE.md` (project context and hard rules) and `PLAN.md` (who does what, when).
+This file defines **what each component must do and how we know it's done**. Repo layout and
+tooling choices are left to the team and Claude Code, as long as they meet this spec.
+
+Final deadline: **Tue Dec 8, 2026**. Items marked **TBD** are open decisions; don't guess them, ask.
+
+---
+
+## 1. Goal
+
+A fully local pipeline that takes a clinical note and returns a structured list of medications
+(drug, dose, route, frequency, status), plus an evaluation harness that scores any system's
+output against gold labels with one shared scorer.
+
+### In scope
+- Prompted extraction with five small 4-bit local models: Llama 3.2 1B and 3B Instruct, Qwen2.5 1.5B and 3B
+  Instruct, Phi-3.5-mini-instruct
+- Reference systems: Llama 3.1 8B Instruct (local, 4-bit; optional Llama 2 7B as a link to Wiest et al., 2024),
+  Claude API (public data only, model **TBD**), rule-based baseline
+- QLoRA fine-tuning of the best-performing 3B small model on n2c2 (only if n2c2 access is approved by Fri Nov 20)
+- Grounding check, perturbation set evaluation, CPU speed/memory profiling
+
+### Out of scope
+- MIMIC data, training models from scratch, full fine-tuning, any user interface,
+  downstream ML experiments, formal privacy guarantees
+
+---
+
+## 2. Data
+
+### 2.1 Sources and allowed use
+
+| Dataset | Labels | Allowed systems | Splits |
+|---|---|---|---|
+| CASI medication tasks (`mitclinicalml/clinical-ie`) | Gold | All, including Claude API | released split: dev 5 / test 100 per task (§2.4) |
+| n2c2 2018 Track 2 | Gold | Local and cluster only — **never Claude API, never displayed** | official train 303 / test 202; 10% of train held out as validation |
+| MTSamples | ~50 hand-labeled | All, including Claude API | test only |
+| Perturbation set | ~100 hand-labeled | All, including Claude API | test only |
+| Asclepius | None | Debugging only | not scored |
+
+### 2.2 First task: document the CASI format
+Before any loader is written, inspect the CASI medication status and medication attribute files and
+write a short format description (file names, fields, value conventions, how multiple mentions and
+missing values are represented, whether the two tasks share snippets). The team reviews it before the
+schema is finalized.
+
+### 2.3 Unified internal format
+Every dataset is converted into one format so downstream code never needs dataset-specific logic:
+
+```json
+{
+  "id": "casi_attr_0001",
+  "source": "casi_attr",
+  "split": "test",
+  "text": "note or snippet text",
+  "gold_fields": ["drug", "dose", "route", "frequency"],
+  "gold": {"medications": [ {"names": ["..."], "dose": ["..."], "route": ["..."], "frequency": ["..."], "status": null, ...} ]}
+}
+```
+
+The gold medication format and `gold_fields` are defined in §3. The two CASI tasks are separate sources
+(`casi_status`, `casi_attr`) because they label different snippets with different fields.
+
+Requirements:
+- Loaders are deterministic and never modify raw files.
+- n2c2 is read from a path given by an environment variable, outside the repo.
+- n2c2 → schema mapping (e.g., `Strength` vs. `Dosage`) lives in one place, is documented, and has tests.
+
+### 2.4 Splits
+- **CASI uses the released split, unchanged:** each task's `*_dev.csv` is dev (5 snippets), `*_test.csv` is
+  test (100 snippets). No resampling, no seed. Our test sets are therefore identical to Agrawal et al. (2022).
+- **Example ids:** `casi_status_NNNN` and `casi_attr_NNNN`, where `NNNN` is the released `index` column,
+  zero-padded to 4 digits (dev = 0–4, test = 5–104).
+- **Cross-task leak (quarantine):** 6 snippets appear in both tasks. Five are in test for both tasks (fine).
+  One is not: `casi_attr_0004` (attr **dev**) has the same text as `casi_status_0072` (status **test**).
+  `casi_attr_0004` is therefore **quarantined**: it stays in the data but must never be used for prompt
+  development, few-shot examples, or rule development. Usable CASI dev = 5 status + 4 attr snippets.
+  The quarantine list lives in one place in code, with a test that no dev example used anywhere shares text
+  with any test example (across both tasks).
+- Test ids must be inaccessible to prompt-building and few-shot selection code (enforce by API, not convention).
+
+---
+
+## 3. Extraction schema (v1, agreed Nov 12)
+
+### 3.1 System output
+Every system (prompted models, fine-tuned model, cloud, rules) returns:
+
+```json
+{
+  "medications": [
+    {"drug": "Depakote ER",
+     "dose": ["250 mg", "500 mg"],
+     "route": ["p.o."],
+     "frequency": ["b.i.d."],
+     "status": "active"}
+  ]
+}
+```
+
+| Field | Type | Meaning |
+|---|---|---|
+| `drug` | string, required | Medication name as written in the note |
+| `dose` | list of strings | Amount as written: strength and/or count (e.g. "500 mg", "300 mg 2 tablets"); `[]` if not stated |
+| `route` | list of strings | e.g. "p.o.", "IV"; `[]` if not stated |
+| `frequency` | list of strings | e.g. "b.i.d.", "every 6 hours p.r.n."; `[]` if not stated |
+| `status` | `active` \| `discontinued` \| `neither`, required | CASI definitions: `discontinued` includes medications temporarily on hold; `neither` covers all remaining medications (e.g. allergies, potential medications) |
+
+- Fields are lists because CASI has real multi-value cases (Depakote "250 mg" and "500 mg"; route "IV" and "IA").
+- Values are copied as written in the note. Normalization happens in the scorer, not in the system.
+- One entry per medication. Repeated mentions are merged by the pipeline (§6 step 4).
+- `duration` and `reason` are **not** part of the system output (fewer fields for 1–4B models; not in the
+  research questions). Gold keeps them for error analysis.
+- The same schema is used for prompting, constrained decoding, fine-tuning targets, and scoring.
+- **Schema is defined once, as Pydantic v2 models, and imported everywhere.** At minimum: an output medication
+  model, the output wrapper (`medications: list[...]`), a gold medication model, and the example model (§2.3).
+- The JSON Schema used for constrained decoding (Ollama / llama.cpp / Claude structured output) is **generated**
+  from the output model with `model_json_schema()`. Never hand-write or copy a separate JSON Schema.
+- Output validation is strict: `drug` must be a non-empty string; list fields must be lists (`null` is invalid);
+  `status` must be one of the three values; unknown keys are rejected (`extra="forbid"`). Output that fails
+  validation is recorded as invalid (§6 step 3), never silently repaired.
+
+### 3.2 Gold format
+Gold medications use the same fields, plus:
+
+```json
+{"names": ["Ondansetron", "Zofran"],
+ "dose": [], "route": [], "frequency": [],
+ "status": "active | discontinued | neither | null",
+ "duration": [], "reason": [],
+ "spans": [[start, end, "field", "text"], ...]}
+```
+
+- `names` replaces `drug` so a medication can have aliases (CASI groups e.g. "Tylenol PM"/"Tylenol",
+  "Ondansetron"/"Zofran" as one medication).
+- `status` is `null` when the dataset doesn't label it. `spans` (character offsets) are kept when the source has them.
+- `duration`, `reason`, `spans` are never scored.
+
+### 3.3 Gold fields per dataset
+Each example carries `gold_fields`. The scorer only scores fields listed there (§10). Every system still
+outputs the full schema on every dataset.
+
+| Dataset | `gold_fields` |
+|---|---|
+| CASI status (`casi_status`) | drug, status |
+| CASI attributes (`casi_attr`) | drug, dose, route, frequency |
+| MTSamples, perturbation set (labeled by us) | drug, dose, route, frequency, status |
+| n2c2 2018 | drug, dose, route, frequency |
+
+### 3.4 Mapping from source labels
+Mappings live in one place, with tests.
+
+- **CASI attributes:** spans are grouped by their numeric suffix (`Medication0`, `Dosage0`, … → one medication).
+  `Medication` → `names`; `Dosage` → `dose`; `Route` → `route`; `Frequency` → `frequency`; `Duration` → `duration`;
+  `Reason` → `reason`. Several spans of one type become several list items. `status` = `null`.
+- **CASI status:** each string in `active_medications` / `discontinued_medications` / `neither_medications`
+  becomes a medication with that status. Strings that normalize to the same name within a snippet collapse into
+  one medication (e.g. "Vancomycin" and "vancomycin"). Attribute lists are empty and not scored.
+- **n2c2 2018:** `Drug` → `names`. `Strength` and `Dosage` linked to the same drug mention are joined, in text
+  order with a single space, into **one** `dose` value (e.g. "81 mg 1 tablet"); if only one exists it is used
+  alone. This mirrors CASI, whose dosage spans already mix both ("300 mg 2 tablets"). `Route` → `route`,
+  `Frequency` → `frequency`, `Duration` → `duration`, `Reason` → `reason`. `Form` and `ADE` are not mapped.
+  `status` = `null`.
+- **MTSamples / perturbation set:** annotated directly in the gold format, with all five fields.
+
+---
+
+## 4. Model backends
+
+All systems implement one interface: `extract(text, config) -> {medications: [...]}` plus raw output and timing.
+
+| Backend | Used for | Network |
+|---|---|---|
+| Local (Ollama or llama.cpp on `localhost`) | Small models, Llama 3.1 8B, fine-tuned model | localhost only |
+| Cluster (llama.cpp server or vLLM) | Full-precision fine-tuned adapter (secondary results, §8) | cluster-internal host only |
+| Claude API (Anthropic SDK) | Cloud upper bound | external |
+| Rule-based (medSpaCy + regex) | Baseline | none |
+
+Requirements:
+- Allowed hosts come from config. The local and cluster backends must reject any other host.
+- The Claude API backend **must check the dataset name against an allowlist** (`casi`, `mtsamples`, `perturbation`)
+  and raise an error otherwise. API keys come from environment variables, never committed.
+- Decoding: `temperature=0`; "thinking"/reasoning modes disabled unless an experiment explicitly enables them.
+- Quantization level, model tag/version, and context length are recorded per run.
+
+---
+
+## 5. Prompting strategies
+
+| Setting | Description |
+|---|---|
+| `zero_shot` | Schema + instructions only |
+| `few_shot` | Schema + instructions + 3–5 examples drawn from **CASI dev only**, fixed per run |
+| `single_stage` | One call; output constrained to the schema (JSON schema / grammar) |
+| `two_stage` | Call 1: free-text answer. Call 2: map that answer to the schema with constrained decoding |
+
+- Prompts are versioned text templates, not hard-coded strings. Every run records the prompt version.
+- Zero/few-shot × single/two-stage gives four prompted configurations per model.
+
+---
+
+## 6. Pipeline
+
+1. **Chunk:** split notes that exceed the model's context, sentence-aware with overlap; keep character offsets.
+   CASI snippets will usually be a single chunk.
+2. **Extract:** run the selected backend and prompting setting on each chunk.
+3. **Parse:** validate against the schema. Invalid output is recorded as invalid (not silently repaired) and
+   counted in the valid-output rate. One optional retry is allowed only if logged.
+4. **Merge:** combine chunk outputs; deduplicate by normalized drug name.
+5. **Ground:** for each extracted value, check that its normalized form appears in the source text; mark
+   ungrounded values. Store both raw and grounded (ungrounded values removed) outputs.
+6. **Save:** per-example predictions plus run metadata (§9).
+
+---
+
+## 7. Rule-based baseline
+
+- medSpaCy for drug detection; regex patterns for dose, route, and frequency; ConText-style rules for status.
+- Developed on CASI dev only. Rules are frozen before scoring on any test set.
+- Same output schema and interface as every other system.
+
+---
+
+## 8. Fine-tuning (conditional — gate Fri Nov 20)
+
+- **Method:** QLoRA supervised fine-tuning; base model frozen in 4-bit; trainable LoRA adapter.
+- **Base:** the best-performing 3B small model from E1/E2 (full-precision weights from Hugging Face).
+- **Data:** n2c2 train converted to instruction pairs: `instruction + note chunk → gold JSON` (same schema, same instructions as zero-shot).
+- **Never train on CASI, MTSamples, or the perturbation set.**
+- **Starting hyperparameters:** LoRA r=16, alpha=32, lr=2e-4, 2–3 epochs, max sequence length ~2048; validation on the 10% held-out split.
+- **Learning curve:** adapters trained on 50 / 100 / 200 / 303 notes (fixed nested subsets, fixed seed).
+- **Export:** merge adapter → GGUF → 4-bit (Q4_K_M) → run through the **local** backend.
+- **Evaluation:** the quantized model is the headline result; full-precision results are secondary.
+- Runs on the research cluster. n2c2 data never leaves approved machines.
+
+---
+
+## 9. Run metadata and outputs
+
+Every run writes:
+- One record per example: id, raw model output, parsed output, valid flag, grounded output, latency
+- One metadata record: run id, system, model tag, quantization, prompt version, setting, dataset, split,
+  seed, git commit hash, hardware description, start/end time
+
+Per-example predictions on n2c2 are never committed and never printed. Aggregate metrics may be shown.
+
+---
+
+## 10. Scorer
+
+### 10.1 Matching
+1. Normalize drug names (lowercase, strip punctuation/whitespace; optional synonym list).
+2. A predicted medication matches a gold medication if its normalized `drug` equals the normalized form of
+   **any** of the gold `names`. Each prediction matches at most one gold medication (first in gold order if several).
+3. Predictions that match the same gold medication are **merged** into one: their attribute values are unioned.
+   If the merged predictions disagree on `status`, status is scored as wrong.
+4. Unmatched predictions = drug false positives; unmatched gold = drug false negatives.
+5. Attribute fields (`dose`, `route`, `frequency`) are scored **per value**: each field is treated as a set of
+   normalized values. For a matched pair, TP = values in both, FP = predicted only, FN = gold only.
+   All values of an unmatched prediction are FP; all values of unmatched gold are FN.
+6. `status` is one value per medication: correct on a matched pair = TP; wrong = FP + FN; on an unmatched
+   prediction = FP; on unmatched gold = FN.
+7. Only fields in the example's `gold_fields` are scored. Drug F1 is reported per dataset and never pooled across
+   the two CASI tasks (the attribute task labels drug classes like "chemotherapy"; the status task excludes them).
+
+### 10.2 Match modes
+- **Exact:** string equality after trimming.
+- **Relaxed:** after normalization of case, whitespace, punctuation, units ("81mg" = "81 mg"), and
+  abbreviations ("po" = "by mouth", "bid" = "twice daily"). The normalization table lives in one place.
+
+### 10.3 Metrics
+- Precision, recall, F1 per field (drug, dose, route, frequency, status) and micro-averaged, in both modes
+- Valid-output rate; hallucination rate (ungrounded values / all extracted values)
+- Seconds per note; peak RAM (CPU-only laptop profiling runs)
+- Bootstrap 95% CIs (≥1,000 resamples, resampling examples); paired bootstrap for system-vs-system
+
+### 10.4 Acceptance
+- Unit tests cover: exact vs. relaxed matching, empty attribute lists, multi-value fields, extra predictions,
+  duplicate drugs, alias matching and merging (including conflicting status), `gold_fields` filtering,
+  empty outputs, invalid outputs, and the normalization table.
+- A hand-worked example (gold vs. prediction with known P/R/F1) is included as a test.
+- The scorer must work identically for every system; no system-specific logic.
+
+---
+
+## 11. Experiments
+
+| ID | System | Settings | Datasets |
+|---|---|---|---|
+| E1 | 5 small models + Llama 3.1 8B | zero-shot × single/two-stage | CASI test, MTSamples, perturbation, n2c2 test* |
+| E2 | 5 small models + Llama 3.1 8B | few-shot × single/two-stage | CASI test, MTSamples, perturbation, n2c2 test* |
+| E3 | Rule-based | — | CASI test, MTSamples, perturbation, n2c2 test* |
+| E4 | Llama 2 7B (optional) | best setting from E1/E2 | CASI test |
+| E5 | Claude API | best setting from E1/E2 | CASI test, MTSamples, perturbation |
+| E6 | Fine-tuned 3B model* | learning curve; quantized | CASI test, MTSamples, perturbation, n2c2 test |
+| E7 | All prompted systems | grounding on/off | all test sets |
+| E8 | Small models, 8B, fine-tuned | CPU profiling | CASI test |
+
+\* only if n2c2 is approved. Each experiment is defined in a config file and reproducible from it.
+
+---
+
+## 12. Definition of done (project)
+
+- All experiments in §11 that apply have results with CIs in one aggregate table
+- Every system scored on identical test sets with the same scorer
+- Error analysis categories counted (missed item, wrong value, hallucinated value, format error, negation/status error)
+- Fresh clone + data download + configs reproduces the main table
+- No data, keys, or n2c2-derived per-example outputs in Git history
+
+---
+
+## 13. Open decisions (TBD)
+
+- Claude model for the cloud upper bound
+- **Few-shot example gold:** no CASI dev snippet has gold for all five fields (status snippets lack
+  dose/route/frequency; attr snippets lack status), but few-shot examples must show the full output schema.
+  Proposal: Celine hand-completes the missing fields for the dev snippets used as few-shot examples, stored
+  separately from the released gold and used only as prompt examples (never scored).
+
+Resolved decisions are listed in §14.
+
+---
+
+## 14. Decision log
+
+Settled decisions. **Agents and teammates: treat these as fixed.** Do not change them in code or docs without
+a team decision; if one seems wrong, raise it rather than working around it. Newest last.
+
+| # | Date | Decision | Why / consequence |
+|---|---|---|---|
+| D1 | Nov 12 | Models: Llama 3.2 1B/3B, Qwen2.5 1.5B/3B, Phi-3.5-mini (4-bit, local); Llama 3.1 8B local reference (optional Llama 2 7B) | From `CLAUDE.md` §6; replaces the earlier Qwen3.5/Gemma 4 + Llama 3.3 70B plan |
+| D2 | Nov 12 | Dates follow `PLAN.md` (n2c2 gate Fri Nov 20, freeze Sun Nov 29, submit Tue Dec 8) | Replaces the earlier Nov 13 / Nov 22 / Nov 29 dates |
+| D3 | Nov 12 | Schema v1 (§3): `dose`/`route`/`frequency` are lists; `status` required; no `duration`/`reason` in output | CASI has multi-value fields; fewer fields for small models |
+| D4 | Nov 12 | Gold uses `names` (aliases); predictions matching the same gold medication are merged (values unioned) | CASI groups aliases like Zofran/Ondansetron; no penalty for that grouping choice |
+| D5 | Nov 12 | Each dataset declares `gold_fields`; only those are scored; drug F1 reported per dataset | The two CASI tasks label different fields and different snippets |
+| D6 | Nov 12 | n2c2 `dose` = `Strength` + `Dosage` joined into one value per mention | Mirrors CASI dosage spans ("300 mg 2 tablets") |
+| D7 | Nov 12 | CASI split = released 5 dev / 100 test per task; `casi_attr_0004` quarantined from all dev use | Test sets identical to Agrawal et al. (2022); cost: only 9 usable dev snippets for prompts, few-shot, and rules |
+| D8 | Nov 12 | Schema defined as Pydantic v2 models; constrained-decoding JSON Schema generated from them | One source of truth for prompting, decoding, fine-tuning targets, and scoring |

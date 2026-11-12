@@ -1,8 +1,13 @@
 # CLAUDE.md — Small Local LMs for Clinical Medication Extraction
 
-NLP final project (team of 4, 4 weeks: Nov 2 – Nov 29, 2026).
+NLP final project (team of 4: Nov 2 – Dec 8, 2026; submission Tue Dec 8).
 This file describes what the project is and the rules that must be followed. Repo structure,
 tooling, and conventions are decided as we go.
+
+**For AI agents working in this repo (each team member uses their own):** read `SPEC.md` (technical spec) and
+`PLAN.md` (owners and dates) before implementing anything. Settled decisions are in `SPEC.md` §14 — treat them as
+fixed and don't change them without a team decision; open questions are in `SPEC.md` §13 — ask, don't guess.
+When a new decision is made, record it in `SPEC.md` §14 and update every md file it affects.
 
 ---
 
@@ -53,25 +58,34 @@ first (dose vs. frequency, discontinued/negated medications), and whether light 
 | Perturbation set | Built from CASI test | Ours | We label ~100 items | Negation/status + memorization check |
 | Asclepius | `huggingface.co/datasets/starmpcc/Asclepius-Synthetic-Clinical-Notes` | Public, non-commercial | None | Prototyping only, never reported |
 
-- **CASI format is not yet confirmed.** Inspect the medication status and attribute files and document the
-  format before writing loaders.
-- **Splits:** CASI gets a fixed dev (~25) / test (~80) split, created once with a saved seed. n2c2 uses its official
-  train/test split, with 10% of train held out for validation. MTSamples and the perturbation set are test only.
+- **CASI has two separate tasks on (almost) different snippets.** `medication_status` labels drug names with
+  status only; `medication_attr` labels drug/dose/route/frequency/duration/reason spans (with offsets) but no
+  status. Only 6 of 105 snippets appear in both. The full format doc is still to be written before loaders.
+- **Splits:** CASI uses its **released** split, unchanged: 5 dev / 100 test per task (test identical to Agrawal
+  et al., 2022). `casi_attr_0004` is quarantined from all dev use because its text is also status test snippet 72
+  (`SPEC.md` §2.4). n2c2 uses its official train/test split, with 10% of train held out for validation.
+  MTSamples and the perturbation set are test only.
 
 ---
 
-## 4. Extraction schema
+## 4. Extraction schema (v1, agreed Nov 12)
 
-Each note maps to a list of medications:
+Each note maps to a list of medications. Full definition, gold format, and dataset mappings: `SPEC.md` §3.
 
 ```json
-{"medications": [{"drug": "aspirin", "dose": "81 mg", "route": "PO", "frequency": "daily", "status": "active"}]}
+{"medications": [{"drug": "Depakote ER", "dose": ["250 mg", "500 mg"], "route": ["p.o."], "frequency": ["b.i.d."], "status": "active"}]}
 ```
 
-- `drug` is required; other fields may be null. `status` is one of `active`, `discontinued`, `neither`.
-- Field names must match the CASI labels once their format is confirmed.
-- **Schema mapping:** n2c2 separates `Strength` ("81 mg") from `Dosage` ("1 tablet"). Define one mapping,
-  document it, and apply it consistently to every dataset.
+- Defined once as **Pydantic v2** models; the JSON Schema for constrained decoding is generated from them, never hand-written.
+- `drug` is required. `dose`, `route`, `frequency` are **lists** of strings; `[]` means not stated.
+  `status` is required: `active`, `discontinued` (includes temporarily on hold), or `neither` (e.g. allergies,
+  potential medications) — CASI's definitions.
+- Systems do **not** output `duration` or `reason`; gold keeps them for error analysis only.
+- Gold uses `names: [...]` instead of `drug`, so one medication can have aliases (e.g. "Ondansetron"/"Zofran").
+- Each dataset declares which fields have gold (`gold_fields`); only those are scored. CASI status → drug, status;
+  CASI attr → drug, dose, route, frequency; MTSamples/perturbation → all five; n2c2 → drug, dose, route, frequency.
+- **n2c2 mapping:** `dose` = `Strength` + `Dosage` joined into one value per mention (e.g. "81 mg 1 tablet"),
+  mirroring CASI, whose dosage spans already mix both ("300 mg 2 tablets").
 
 ---
 
@@ -102,7 +116,7 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
 
 ---
 
-## 7. Fine-tuning (conditional on n2c2 — decision gate Fri Nov 13)
+## 7. Fine-tuning (conditional on n2c2 — decision gate Fri Nov 20)
 
 - Base: the best-performing 3B model from the prompting experiments.
 - Method: QLoRA (4-bit frozen base) on n2c2 train, as instruction pairs (instruction + note chunk -> gold JSON).
@@ -111,13 +125,16 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
 - Export: merge adapter, convert to GGUF, quantize to 4-bit (Q4_K_M), run locally.
 - **Evaluate the quantized model**, not only the full-precision adapter.
 - Training runs on the research computing cluster; n2c2 data must not go to any service its DUA doesn't permit.
-- If n2c2 isn't approved by Nov 13, skip fine-tuning and the BERT baseline.
+- If n2c2 isn't approved by Nov 20, skip fine-tuning and the BERT baseline.
 
 ---
 
 ## 8. Evaluation
 
-- **Matching:** pair predicted and gold medications by normalized drug name, then score each attribute.
+- **Matching:** a prediction matches a gold medication if its normalized drug name equals any of the gold
+  `names`. Predictions matching the same gold medication are merged (attribute values unioned). Attribute fields
+  are scored per value; values of unmatched medications count as FP/FN. Only a dataset's `gold_fields` are scored.
+  Drug F1 is reported per dataset (the two CASI tasks label drug classes differently). Details: `SPEC.md` §10.
 - **Exact and relaxed match** (relaxed = normalize case, whitespace, punctuation, units, common abbreviations
   like "po" = "by mouth", "bid" = "twice daily"). Keep normalization rules in one place, with tests.
 - **Metrics:** precision, recall, F1 per field and micro-averaged; hallucination rate; valid-output rate;
@@ -140,7 +157,11 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
 
 ## 10. Milestones
 
-- **Week 1 (Nov 2–8):** CASI downloaded and format documented; dev/test split fixed; schema agreed; one CASI snippet -> JSON end to end; scorer with tests; rule baseline started.
-- **Week 2 (Nov 9–15):** all prompting runs on CASI test; rule baseline done; cloud upper bound; MTSamples labels and perturbation set; **Nov 13 n2c2 decision gate**.
-- **Week 3 (Nov 16–22):** grounding check; chunk merging; MTSamples + perturbation evaluation; profiling; QLoRA learning curve if approved; **feature freeze Sun Nov 22**.
-- **Week 4 (Nov 23–29):** error analysis, figures, report writing, code cleanup.
+Dates follow `PLAN.md`, which has the per-person breakdown.
+
+- **Nov 4–8:** CASI downloaded and format documented; dev/test split fixed; schema agreed; models set up locally; one CASI snippet -> JSON end to end; scorer with tests; rule baseline started.
+- **Nov 9–15:** all prompting runs on CASI test; rule baseline done; **Sun Nov 15: first results table**.
+- **Nov 16–22:** 8B and cloud on all public test sets; MTSamples labels and perturbation set; grounding check; chunk merging; **Fri Nov 20: n2c2 decision gate**.
+- **Nov 23–29:** QLoRA learning curve if approved (otherwise grounding/perturbation ablations); profiling; **feature freeze Sun Nov 29**.
+- **Nov 30 – Dec 6:** error analysis, figures, report writing; **full draft Fri Dec 4**.
+- **Dec 7–8:** proofread, code cleanup; **submit Tue Dec 8**.
