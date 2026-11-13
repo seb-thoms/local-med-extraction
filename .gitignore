@@ -2,6 +2,9 @@
 data/*
 !data/DATA.md
 
+# Run outputs (predictions + metadata; never committed)
+runs/
+
 # Secrets and models
 .env
 *.gguf
