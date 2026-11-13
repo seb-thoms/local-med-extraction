@@ -1,8 +1,8 @@
 # CLAUDE.md — Small Local LMs for Clinical Medication Extraction
 
 NLP final project (team of 4: Nov 2 – Dec 8, 2026; submission Tue Dec 8).
-This file describes what the project is and the rules that must be followed. Repo structure,
-tooling, and conventions are decided as we go.
+This file describes what the project is and the rules that must be followed. The environment and repo layout
+are fixed (see "Environment" and "Repo layout"); other conventions are decided as we go.
 
 **For AI agents working in this repo (each team member uses their own):** read `SPEC.md` (technical spec) and
 `PLAN.md` (owners and dates) before implementing anything. Settled decisions are in `SPEC.md` §14 — treat them as
@@ -159,6 +159,50 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
 - **After pulling:** if `environment.yml` changed, run `conda env update -f environment.yml --prune`.
 - The QLoRA training environment on the cluster (CUDA torch, bitsandbytes, peft) is separate and kept in its own
   file; it is not part of `medext`.
+
+---
+
+## Repo layout
+
+All code lives in one Python package, `medext`, under `src/`. Put new code in the folder that matches its job;
+don't create new top-level folders or a second package without a team decision.
+
+```
+local-med-extraction/
+├── CLAUDE.md, SPEC.md, PLAN.md, README.md
+├── environment.yml            # shared env (see "Environment")
+├── src/medext/
+│   ├── schema.py              # Pydantic models: the ONLY schema definition (SPEC §3). Everyone imports it.
+│   ├── data/                  # Celine — loaders → unified Example format, splits, quarantine, n2c2 mapping
+│   │   ├── casi.py
+│   │   ├── mtsamples.py
+│   │   ├── n2c2.py            # path from env var; never prints note text
+│   │   └── perturbation.py
+│   ├── prompts/               # Akash — versioned prompt templates (text files) + few-shot selection (dev only)
+│   ├── backends/              # one module per system, all implementing extract(text, config) (SPEC §4)
+│   │   ├── local.py           # Akash — Ollama / llama.cpp on localhost (small models, 8B, fine-tuned)
+│   │   ├── cloud.py           # Akash — Claude API, dataset allowlist enforced here
+│   │   └── rules.py           # Swaroop — medSpaCy + regex baseline
+│   ├── pipeline/              # Akash — chunk, extract, parse/validate, merge, ground, save (SPEC §6)
+│   ├── finetune/              # Swaroop — n2c2 → instruction pairs, QLoRA scripts, GGUF export (cluster)
+│   └── eval/                  # Sebastian — normalization table, matching, scorer, metrics, bootstrap, tables
+│       ├── normalize.py       # ALL normalization rules live here and nowhere else
+│       ├── scorer.py
+│       └── stats.py
+├── tests/                     # pytest; mirrors src/medext/ (tests/eval/test_scorer.py, ...)
+├── configs/                   # one config file per experiment (E1–E8, SPEC §11); runs are reproducible from these
+├── scripts/                   # thin command-line entry points that call into src/medext (no logic here)
+├── runs/                      # predictions + run metadata (SPEC §9) — gitignored, never committed
+└── data/                      # raw + processed data — gitignored except data/DATA.md
+```
+
+Rules:
+- **Import from `medext.schema`; never redefine schema fields elsewhere.** Same for normalization: only `eval/normalize.py`.
+- **Dataset-specific logic stays in `data/`.** Everything downstream works on the unified `Example` format.
+- **System-specific logic stays in `backends/`.** The scorer has no per-system code.
+- Tests for a module go in the matching path under `tests/`. Run all tests with `pytest` from the repo root.
+- Not set up yet: `pyproject.toml` with an editable install (`pip install -e .`) so `import medext` works.
+  It is added with the first code (`schema.py`).
 
 ---
 
