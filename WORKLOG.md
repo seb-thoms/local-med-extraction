@@ -17,6 +17,18 @@ Template:
 
 ---
 
+## 2026-11-21 — Sebastian — Loader fixes after PR #1 review (D17); loader↔scorer integration test
+- **What:** CASI attr loader merges gold medications that share a normalized drug name in one snippet (D17;
+  3 test snippets). Loader now uses `eval.normalize.normalize_drug` instead of its own copy. Leak-guard test
+  now covers `backends/` (where `rules.py` lives). New integration test: gold fed back as a prediction must
+  score 1.0 on every CASI task/split/mode. `docs/CASI_FORMAT.md` updated to the current loader.
+  `.gitattributes`: `WORKLOG.md merge=union` so parallel entries don't conflict. 184 tests pass.
+- **Files:** `src/medext/data/{casi,dev}.py`, `tests/data/{test_casi,test_dev}.py`, `tests/eval/test_casi_integration.py`,
+  `docs/CASI_FORMAT.md`, `SPEC.md` (§3.4, D17), `.gitattributes`, `WORKLOG.md`
+- **For others:** Celine — please review D17 and the doc changes. Everyone — prompt/pipeline/backend code must get
+  dev data from `medext.data.dev.dev_pool()`; importing `medext.data.casi` there now fails a test. After a
+  `merge=union` merge, check that WORKLOG entries are still in order.
+
 ## 2026-11-21 — Swaroop — n2c2 not approved (D16); merged Celine's CASI loader
 - **What:** Recorded D16: no fine-tuning, BERT or n2c2 runs. Merged `casi-loader` and `main`; took Sebastian's `schema.py`/`test_schema.py` over Celine's draft on conflict. Removed a duplicate `pandas` line in `environment.yml`.
 - **Files:** `SPEC.md` (§8, §11, D16), `CLAUDE.md` §7, `PLAN.md` Week 5, `environment.yml`, `WORKLOG.md`

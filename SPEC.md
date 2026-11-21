@@ -155,6 +155,8 @@ Mappings live in one place, with tests.
 - **CASI attributes:** spans are grouped by their numeric suffix (`Medication0`, `Dosage0`, … → one medication).
   `Medication` → `names`; `Dosage` → `dose`; `Route` → `route`; `Frequency` → `frequency`; `Duration` → `duration`;
   `Reason` → `reason`. Several spans of one type become several list items. `status` = `null`.
+  Groups in one snippet whose names share a normalized drug name (via any alias) are merged into one medication,
+  lists concatenated (D17).
 - **CASI status:** each string in `active_medications` / `discontinued_medications` / `neither_medications`
   becomes a medication with that status. Strings that normalize to the same name within a snippet collapse into
   one medication (e.g. "Vancomycin" and "vancomycin"). Attribute lists are empty and not scored.
@@ -365,3 +367,4 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D14 | Nov 21 | No partial credit (no token-overlap mode); only exact and relaxed | Medical setting: a partly right dose or frequency is wrong |
 | D15 | Nov 21 | Scorer details: exact/relaxed modes apply to attribute values only (drug matching always normalized); duplicate predicted drugs grouped before matching; invalid output = empty prediction | Keeps drug matching consistent with D12; duplicates are not double-penalized; invalid outputs cost recall and show up in the valid-output rate |
 | D16 | Nov 21 | n2c2 access **not approved** at the Nov 20 gate: no fine-tuning (E6), no BERT baseline, no n2c2 test runs; fine-tuning becomes future work. Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling (PLAN.md Week 5) | No legitimate training data (never train on CASI, MTSamples or perturbation, §8). CASI test, MTSamples and the perturbation set remain the test sets; RQ4 is not answered |
+| D17 | Nov 21 | Gold medications in one snippet that share a normalized drug name (via any alias) are merged into one, lists concatenated. Affects 3 CASI attr test snippets (Herceptin, gentamicin, Ondansetron/Zofran) | Systems output one entry per drug and the pipeline/scorer merge by name, so without this even perfect output scored drug F1 0.996 on CASI attr test. Proposed in PR by Sebastian; settled when Celine approves |
