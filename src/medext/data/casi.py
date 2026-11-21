@@ -90,10 +90,12 @@ def parse_attr_row(row: dict) -> list[dict]:
                     med["names"].append(span_text)
             else:
                 med[field].append(span_text)
-            med["spans"].append([start, end, field, span_text])
+            # gold spans use the schema's field names: a medication-name span is "drug"
+            med["spans"].append({"start": start, "end": end,
+                                 "field": "drug" if field == "names" else field, "text": span_text})
         meds.append(med)
     # one entry per medication, ordered by the first mention of its name in the text
-    meds.sort(key=lambda med: min(s[0] for s in med["spans"] if s[2] == "names"))
+    meds.sort(key=lambda med: min(s["start"] for s in med["spans"] if s["field"] == "drug"))
     return meds
 
 
@@ -131,10 +133,10 @@ def span_offset_mismatches(examples: list[Example]) -> list[str]:
     bad = []
     for ex in examples:
         for med in ex.gold.medications:
-            for start, end, field, span_text in med.spans:
-                if ex.text[start:end] != span_text:
-                    bad.append(f"{ex.id} {field} [{start}:{end}] "
-                               f"expected {span_text!r}, got {ex.text[start:end]!r}")
+            for sp in med.spans:
+                if ex.text[sp.start:sp.end] != sp.text:
+                    bad.append(f"{ex.id} {sp.field} [{sp.start}:{sp.end}] "
+                               f"expected {sp.text!r}, got {ex.text[sp.start:sp.end]!r}")
     return bad
 
 

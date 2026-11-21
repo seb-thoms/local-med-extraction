@@ -19,7 +19,7 @@ def test_attr_groups_by_suffix_and_keeps_aliases():
     assert [m["names"] for m in meds] == [["Tylenol PM", "Tylenol"], ["Benadryl"]]
     assert meds[0]["dose"] == ["25 gm"] and meds[0]["status"] is None
     assert meds[1]["reason"] == ["sleep"] and meds[1]["route"] == []
-    assert [10, 15, "reason", "sleep"] in meds[1]["spans"]
+    assert {"start": 10, "end": 15, "field": "reason", "text": "sleep"} in meds[1]["spans"]
 
 
 def test_attr_multi_value_fields_stay_lists_in_text_order():

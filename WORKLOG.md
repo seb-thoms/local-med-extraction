@@ -20,7 +20,7 @@ Template:
 ## 2026-11-21 — Swaroop — n2c2 not approved (D16); merged Celine's CASI loader
 - **What:** Recorded D16: no fine-tuning, BERT or n2c2 runs. Merged `casi-loader` and `main`; took Sebastian's `schema.py`/`test_schema.py` over Celine's draft on conflict. Removed a duplicate `pandas` line in `environment.yml`.
 - **Files:** `SPEC.md` (§8, §11, D16), `CLAUDE.md` §7, `PLAN.md` Week 5, `environment.yml`, `WORKLOG.md`
-- **For others:** Celine — please check `data/casi.py` against the final schema (loader tests skip without CASI files, so they weren't exercised). Everyone: `conda env update -f environment.yml --prune`.
+- **For others:** Celine — I adapted `data/casi.py` to the final schema: gold spans are now `Span` dicts and the medication-name span field is `"drug"` (was `"names"`); `span_offset_mismatches` and `tests/data/test_casi.py` updated. All 158 tests pass with CASI files present. Everyone: `conda env update -f environment.yml --prune`.
 
 ## 2026-11-21 — Sebastian — Scorer + normalization (`medext.eval`)
 - **What:** `normalize.py` (all relaxed-match rules: routes, frequencies incl. p.r.n., units, number words,
