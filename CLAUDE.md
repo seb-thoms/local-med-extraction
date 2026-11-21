@@ -10,6 +10,10 @@ add a short entry at the top of `WORKLOG.md` in the same commit**, using its tem
 Read `SPEC.md` (technical spec) and `PLAN.md` (owners and dates) before implementing anything. Settled decisions are in `SPEC.md` §14 — treat them as
 fixed and don't change them without a team decision; open questions are in `SPEC.md` §13 — ask, don't guess.
 When a new decision is made, record it in `SPEC.md` §14 and update every md file it affects.
+**Git workflow (D18): never commit or push directly to `main`.** Pull `main`, create a branch `<name>/<topic>`,
+commit there (code + tests + `WORKLOG.md` entry together), push it, and open a pull request with a short description
+(what, why, how it was tested, what the reviewer should check). At least one teammate reviews and approves before
+it is merged; don't merge your own PR without that approval. Keep PRs small and focused on one topic.
 **Whenever you add or upgrade a Python package, add it to `environment.yml` (pinned with `==`) in the same commit**
 — never install anything that isn't in that file (see "Environment" below).
 
