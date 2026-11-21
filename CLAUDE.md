@@ -122,6 +122,8 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
 
 ## 7. Fine-tuning (conditional on n2c2 — decision gate Fri Nov 20)
 
+> **Outcome: n2c2 was not approved (SPEC §14 D16). Fine-tuning and the BERT baseline are skipped; the rest of this section is future work.**
+
 - Base: the best-performing 3B model from the prompting experiments.
 - Method: QLoRA (4-bit frozen base) on n2c2 train, as instruction pairs (instruction + note chunk -> gold JSON).
 - Starting hyperparameters: LoRA r=16, alpha=32, lr=2e-4, 2–3 epochs, max sequence length ~2048.

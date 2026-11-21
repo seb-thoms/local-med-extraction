@@ -225,6 +225,8 @@ Requirements:
 
 ## 8. Fine-tuning (conditional — gate Fri Nov 20)
 
+> **Not happening: n2c2 access was not approved (D16).** This section is kept as the plan for future work only.
+
 - **Method:** QLoRA supervised fine-tuning; base model frozen in 4-bit; trainable LoRA adapter.
 - **Base:** the best-performing 3B small model from E1/E2 (full-precision weights from Hugging Face).
 - **Data:** n2c2 train converted to instruction pairs: `instruction + note chunk → gold JSON` (same schema, same instructions as zero-shot).
@@ -314,7 +316,7 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 | E7 | All prompted systems | grounding on/off | all test sets |
 | E8 | Small models, 8B, fine-tuned | CPU profiling | CASI test |
 
-\* only if n2c2 is approved. Each experiment is defined in a config file and reproducible from it.
+\* only if n2c2 is approved — **it was not (D16)**: E6 and all n2c2 test runs are dropped. Each experiment is defined in a config file and reproducible from it.
 
 ---
 
@@ -362,3 +364,4 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D13 | Nov 21 | Relaxed mode equates only same-meaning variants (abbreviations, spelling, units); p.r.n./as needed is part of frequency and must be predicted when gold has it | "As needed" vs a fixed schedule is a clinical difference, and dropping it is a failure RQ2 should see |
 | D14 | Nov 21 | No partial credit (no token-overlap mode); only exact and relaxed | Medical setting: a partly right dose or frequency is wrong |
 | D15 | Nov 21 | Scorer details: exact/relaxed modes apply to attribute values only (drug matching always normalized); duplicate predicted drugs grouped before matching; invalid output = empty prediction | Keeps drug matching consistent with D12; duplicates are not double-penalized; invalid outputs cost recall and show up in the valid-output rate |
+| D16 | Nov 21 | n2c2 access **not approved** at the Nov 20 gate: no fine-tuning (E6), no BERT baseline, no n2c2 test runs; fine-tuning becomes future work. Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling (PLAN.md Week 5) | No legitimate training data (never train on CASI, MTSamples or perturbation, §8). CASI test, MTSamples and the perturbation set remain the test sets; RQ4 is not answered |

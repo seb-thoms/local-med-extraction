@@ -17,6 +17,11 @@ Template:
 
 ---
 
+## 2026-11-21 — Swaroop — n2c2 not approved (D16); merged Celine's CASI loader
+- **What:** Recorded D16: no fine-tuning, BERT or n2c2 runs. Merged `casi-loader` and `main`; took Sebastian's `schema.py`/`test_schema.py` over Celine's draft on conflict. Removed a duplicate `pandas` line in `environment.yml`.
+- **Files:** `SPEC.md` (§8, §11, D16), `CLAUDE.md` §7, `PLAN.md` Week 5, `environment.yml`, `WORKLOG.md`
+- **For others:** Celine — I adapted `data/casi.py` to the final schema: gold spans are now `Span` dicts and the medication-name span field is `"drug"` (was `"names"`); `span_offset_mismatches` and `tests/data/test_casi.py` updated. All 158 tests pass with CASI files present. Everyone: `conda env update -f environment.yml --prune`.
+
 ## 2026-11-21 — Sebastian — Bootstrap CIs and paired bootstrap (`medext.eval.stats`)
 - **What:** `bootstrap_ci(ds, target, metric)` (95% percentile CI for a field or "micro") and
   `paired_bootstrap(a, b, target, metric)` (CI of A − B on the same resampled examples; `significant` if it
