@@ -75,7 +75,7 @@ Llama 3.1 8B local reference (optional Llama 2 7B). **Schema:** v1 agreed Nov 12
 | Akash | Run fine-tuned model locally on all test sets; run all systems on n2c2 test (local and cluster only) |
 | Sebastian | Score fine-tuned runs; CPU speed and memory profiling; paired comparisons |
 
-**If n2c2 is not approved:** Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling. Fine-tuning becomes future work.
+**If n2c2 is not approved (this is what happened, SPEC D16):** Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling. Fine-tuning becomes future work.
 
 **Done when:** feature freeze Sun Nov 29 — all numbers final.
 

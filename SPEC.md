@@ -118,7 +118,7 @@ Every system (prompted models, fine-tuned model, cloud, rules) returns:
   model, the output wrapper (`medications: list[...]`), a gold medication model, and the example model (§2.3).
 - The JSON Schema used for constrained decoding (Ollama / llama.cpp / Claude structured output) is **generated**
   from the output model with `model_json_schema()`. Never hand-write or copy a separate JSON Schema.
-- Output validation is strict: `drug` must be a non-empty string; list fields must be lists (`null` is invalid);
+- Output validation is strict: all five keys must be present; `drug` must be a non-empty string; list fields must be lists (`null` is invalid);
   `status` must be one of the three values; unknown keys are rejected (`extra="forbid"`). Output that fails
   validation is recorded as invalid (§6 step 3), never silently repaired.
 
@@ -225,6 +225,8 @@ Requirements:
 
 ## 8. Fine-tuning (conditional — gate Fri Nov 20)
 
+> **Not happening: n2c2 access was not approved (D16).** This section is kept as the plan for future work only.
+
 - **Method:** QLoRA supervised fine-tuning; base model frozen in 4-bit; trainable LoRA adapter.
 - **Base:** the best-performing 3B small model from E1/E2 (full-precision weights from Hugging Face).
 - **Data:** n2c2 train converted to instruction pairs: `instruction + note chunk → gold JSON` (same schema, same instructions as zero-shot).
@@ -251,9 +253,12 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 ## 10. Scorer
 
 ### 10.1 Matching
-1. Normalize drug names (lowercase, strip punctuation/whitespace; optional synonym list).
+1. Normalize drug names (lowercase, strip punctuation/whitespace). **No synonym list:** brand and generic names
+   are different strings ("Zofran" ≠ "ondansetron"); only aliases listed in the gold `names` count.
 2. A predicted medication matches a gold medication if its normalized `drug` equals the normalized form of
-   **any** of the gold `names`. Each prediction matches at most one gold medication (first in gold order if several).
+   **any** of the gold `names`. Predictions with the same normalized drug name are first grouped into one
+   (values unioned). Each group matches at most one gold medication: a not-yet-matched one if possible,
+   otherwise the first in gold order.
 3. Predictions that match the same gold medication are **merged** into one: their attribute values are unioned.
    If the merged predictions disagree on `status`, status is scored as wrong.
 4. Unmatched predictions = drug false positives; unmatched gold = drug false negatives.
@@ -262,13 +267,26 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
    All values of an unmatched prediction are FP; all values of unmatched gold are FN.
 6. `status` is one value per medication: correct on a matched pair = TP; wrong = FP + FN; on an unmatched
    prediction = FP; on unmatched gold = FN.
-7. Only fields in the example's `gold_fields` are scored. Drug F1 is reported per dataset and never pooled across
+7. Invalid output is scored as an empty prediction (every gold item FN) and counted in the valid-output rate.
+   Precision/recall/F1 are computed from summed counts (micro); an undefined ratio is reported as 0.0.
+8. Only fields in the example's `gold_fields` are scored. Drug F1 is reported per dataset and never pooled across
    the two CASI tasks (the attribute task labels drug classes like "chemotherapy"; the status task excludes them).
 
 ### 10.2 Match modes
-- **Exact:** string equality after trimming.
+- **Exact:** string equality after trimming. Modes apply to attribute values; drug matching always uses the
+  drug-name normalization of §10.1 (D12), so drug P/R/F1 is the same in both modes.
 - **Relaxed:** after normalization of case, whitespace, punctuation, units ("81mg" = "81 mg"), and
-  abbreviations ("po" = "by mouth", "bid" = "twice daily"). The normalization table lives in one place.
+  abbreviations ("po" = "by mouth", "bid" = "twice daily"). The normalization table lives in one place
+  (`eval/normalize.py`).
+- **Relaxed equates only forms with the same meaning.** Spelling and abbreviation variants match
+  ("q.d." = "daily" = "each day"; "prn" = "p.r.n." = "as needed"); different meanings never do
+  ("daily" ≠ "twice daily", "q.d." ≠ "q.o.d.").
+- **p.r.n. is part of the value.** If gold frequency contains p.r.n./as needed, the prediction must too
+  ("every 6 hours" ≠ "every 6 hours p.r.n.").
+- **No partial credit.** A value matches completely or not at all (no token-overlap scoring), in every mode
+  and in error analysis metrics. Clinically, a partly right dose or frequency is wrong.
+- New normalization rules are derived from dev data or general clinical abbreviation conventions,
+  never from test-set errors (hard rule 4).
 
 ### 10.3 Metrics
 - Precision, recall, F1 per field (drug, dose, route, frequency, status) and micro-averaged, in both modes
@@ -298,7 +316,7 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 | E7 | All prompted systems | grounding on/off | all test sets |
 | E8 | Small models, 8B, fine-tuned | CPU profiling | CASI test |
 
-\* only if n2c2 is approved. Each experiment is defined in a config file and reproducible from it.
+\* only if n2c2 is approved — **it was not (D16)**: E6 and all n2c2 test runs are dropped. Each experiment is defined in a config file and reproducible from it.
 
 ---
 
@@ -341,3 +359,9 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D8 | Nov 12 | Schema defined as Pydantic v2 models; constrained-decoding JSON Schema generated from them | One source of truth for prompting, decoding, fine-tuning targets, and scoring |
 | D9 | Nov 12 | Python 3.12; one conda env `medext` from the committed `environment.yml`; packages via its `pip:` section, pinned `==`; every new package added to the file in the same commit | Four members' agents add packages in parallel; one file keeps environments identical (reproducibility). medspaCy 1.3.1 (spaCy 3.8.18) verified on Python 3.12, Nov 12 |
 | D10 | Nov 12 | Repo layout: one package `medext` under `src/`, folders per job (`data/`, `prompts/`, `backends/`, `pipeline/`, `finetune/`, `eval/`), `tests/` mirrors it; `runs/` gitignored | Four agents write code in parallel; one agreed layout avoids conflicting structures. Full tree in `CLAUDE.md` "Repo layout" |
+| D11 | Nov 21 | `WORKLOG.md` at the repo root: every piece of work adds a short entry (what, files, what others must do) in the same commit; agents read recent entries at session start | Each member works with their own AI agent; the log is how agents learn what others changed |
+| D12 | Nov 21 | Drug names: no brand/generic synonym list; match only gold `names` after case/punctuation/whitespace normalization | Predictions must be as specific as the gold label |
+| D13 | Nov 21 | Relaxed mode equates only same-meaning variants (abbreviations, spelling, units); p.r.n./as needed is part of frequency and must be predicted when gold has it | "As needed" vs a fixed schedule is a clinical difference, and dropping it is a failure RQ2 should see |
+| D14 | Nov 21 | No partial credit (no token-overlap mode); only exact and relaxed | Medical setting: a partly right dose or frequency is wrong |
+| D15 | Nov 21 | Scorer details: exact/relaxed modes apply to attribute values only (drug matching always normalized); duplicate predicted drugs grouped before matching; invalid output = empty prediction | Keeps drug matching consistent with D12; duplicates are not double-penalized; invalid outputs cost recall and show up in the valid-output rate |
+| D16 | Nov 21 | n2c2 access **not approved** at the Nov 20 gate: no fine-tuning (E6), no BERT baseline, no n2c2 test runs; fine-tuning becomes future work. Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling (PLAN.md Week 5) | No legitimate training data (never train on CASI, MTSamples or perturbation, §8). CASI test, MTSamples and the perturbation set remain the test sets; RQ4 is not answered |

@@ -1,0 +1,20 @@
+# Makes src/medext importable as `medext`.
+# One-time setup, inside the medext conda env:  pip install -e . --no-build-isolation
+# Dependencies are NOT listed here; they live in environment.yml (see CLAUDE.md "Environment").
+
+[project]
+name = "medext"
+version = "0.1.0"
+description = "Local medication extraction with small language models (CS6120 final project)"
+requires-python = ">=3.12"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
