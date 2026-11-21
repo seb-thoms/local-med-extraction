@@ -141,6 +141,8 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
   Drug F1 is reported per dataset (the two CASI tasks label drug classes differently). Details: `SPEC.md` §10.
 - **Exact and relaxed match** (relaxed = normalize case, whitespace, punctuation, units, common abbreviations
   like "po" = "by mouth", "bid" = "twice daily"). Keep normalization rules in one place, with tests.
+  Relaxed equates only same-meaning forms; p.r.n. is part of frequency; **no drug synonym list** (brand ≠ generic);
+  **no partial credit** (SPEC §10.2, D12–D14).
 - **Metrics:** precision, recall, F1 per field and micro-averaged; hallucination rate; valid-output rate;
   seconds per note; peak RAM on CPU-only hardware.
 - **Statistics:** bootstrap 95% CIs; paired bootstrap for system-vs-system comparisons.

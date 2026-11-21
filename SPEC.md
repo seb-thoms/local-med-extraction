@@ -251,7 +251,8 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 ## 10. Scorer
 
 ### 10.1 Matching
-1. Normalize drug names (lowercase, strip punctuation/whitespace; optional synonym list).
+1. Normalize drug names (lowercase, strip punctuation/whitespace). **No synonym list:** brand and generic names
+   are different strings ("Zofran" ≠ "ondansetron"); only aliases listed in the gold `names` count.
 2. A predicted medication matches a gold medication if its normalized `drug` equals the normalized form of
    **any** of the gold `names`. Each prediction matches at most one gold medication (first in gold order if several).
 3. Predictions that match the same gold medication are **merged** into one: their attribute values are unioned.
@@ -268,7 +269,17 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 ### 10.2 Match modes
 - **Exact:** string equality after trimming.
 - **Relaxed:** after normalization of case, whitespace, punctuation, units ("81mg" = "81 mg"), and
-  abbreviations ("po" = "by mouth", "bid" = "twice daily"). The normalization table lives in one place.
+  abbreviations ("po" = "by mouth", "bid" = "twice daily"). The normalization table lives in one place
+  (`eval/normalize.py`).
+- **Relaxed equates only forms with the same meaning.** Spelling and abbreviation variants match
+  ("q.d." = "daily" = "each day"; "prn" = "p.r.n." = "as needed"); different meanings never do
+  ("daily" ≠ "twice daily", "q.d." ≠ "q.o.d.").
+- **p.r.n. is part of the value.** If gold frequency contains p.r.n./as needed, the prediction must too
+  ("every 6 hours" ≠ "every 6 hours p.r.n.").
+- **No partial credit.** A value matches completely or not at all (no token-overlap scoring), in every mode
+  and in error analysis metrics. Clinically, a partly right dose or frequency is wrong.
+- New normalization rules are derived from dev data or general clinical abbreviation conventions,
+  never from test-set errors (hard rule 4).
 
 ### 10.3 Metrics
 - Precision, recall, F1 per field (drug, dose, route, frequency, status) and micro-averaged, in both modes
@@ -342,3 +353,6 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D9 | Nov 12 | Python 3.12; one conda env `medext` from the committed `environment.yml`; packages via its `pip:` section, pinned `==`; every new package added to the file in the same commit | Four members' agents add packages in parallel; one file keeps environments identical (reproducibility). medspaCy 1.3.1 (spaCy 3.8.18) verified on Python 3.12, Nov 12 |
 | D10 | Nov 12 | Repo layout: one package `medext` under `src/`, folders per job (`data/`, `prompts/`, `backends/`, `pipeline/`, `finetune/`, `eval/`), `tests/` mirrors it; `runs/` gitignored | Four agents write code in parallel; one agreed layout avoids conflicting structures. Full tree in `CLAUDE.md` "Repo layout" |
 | D11 | Nov 21 | `WORKLOG.md` at the repo root: every piece of work adds a short entry (what, files, what others must do) in the same commit; agents read recent entries at session start | Each member works with their own AI agent; the log is how agents learn what others changed |
+| D12 | Nov 21 | Drug names: no brand/generic synonym list; match only gold `names` after case/punctuation/whitespace normalization | Predictions must be as specific as the gold label |
+| D13 | Nov 21 | Relaxed mode equates only same-meaning variants (abbreviations, spelling, units); p.r.n./as needed is part of frequency and must be predicted when gold has it | "As needed" vs a fixed schedule is a clinical difference, and dropping it is a failure RQ2 should see |
+| D14 | Nov 21 | No partial credit (no token-overlap mode); only exact and relaxed | Medical setting: a partly right dose or frequency is wrong |

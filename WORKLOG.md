@@ -17,6 +17,13 @@ Template:
 
 ---
 
+## 2026-11-21 — Sebastian — Scoring rules decided (D12–D14)
+- **What:** No drug synonym list (brand ≠ generic; only gold `names` aliases count). Relaxed mode equates only
+  same-meaning variants; p.r.n./as needed is part of frequency and must be predicted when gold has it.
+  No partial credit — exact and relaxed only.
+- **Files:** `SPEC.md` (§10.1, §10.2, §14), `CLAUDE.md` §8
+- **For others:** prompts (Akash) should ask for drug names and frequencies **as written**, including "p.r.n."/"as needed".
+
 ## 2026-11-21 — Sebastian — Schema code (`medext.schema`) + package setup
 - **What:** Implemented schema v1 (SPEC §3) as Pydantic v2 models: `Medication`, `ExtractionOutput` (system output),
   `GoldMedication`, `GoldAnnotation`, `Span` (gold), `Example` (unified record), plus `extraction_json_schema()`
