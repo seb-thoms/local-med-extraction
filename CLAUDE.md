@@ -210,6 +210,8 @@ Rules:
 - Tests for a module go in the matching path under `tests/`. Run all tests with `pytest` from the repo root.
 - `medext.schema` exists (Nov 21): system output `Medication` / `ExtractionOutput`, gold `GoldMedication` /
   `GoldAnnotation` / `Span`, unified record `Example`, and `extraction_json_schema()` for constrained decoding.
+- `medext.eval.scorer` exists (Nov 21): `score_dataset(examples, predictions, mode)` with `predictions` =
+  `{example_id: ExtractionOutput or None (invalid)}`; mode `"exact"` or `"relaxed"`. One dataset per call.
 
 ---
 

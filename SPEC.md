@@ -254,7 +254,9 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 1. Normalize drug names (lowercase, strip punctuation/whitespace). **No synonym list:** brand and generic names
    are different strings ("Zofran" ≠ "ondansetron"); only aliases listed in the gold `names` count.
 2. A predicted medication matches a gold medication if its normalized `drug` equals the normalized form of
-   **any** of the gold `names`. Each prediction matches at most one gold medication (first in gold order if several).
+   **any** of the gold `names`. Predictions with the same normalized drug name are first grouped into one
+   (values unioned). Each group matches at most one gold medication: a not-yet-matched one if possible,
+   otherwise the first in gold order.
 3. Predictions that match the same gold medication are **merged** into one: their attribute values are unioned.
    If the merged predictions disagree on `status`, status is scored as wrong.
 4. Unmatched predictions = drug false positives; unmatched gold = drug false negatives.
@@ -263,11 +265,14 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
    All values of an unmatched prediction are FP; all values of unmatched gold are FN.
 6. `status` is one value per medication: correct on a matched pair = TP; wrong = FP + FN; on an unmatched
    prediction = FP; on unmatched gold = FN.
-7. Only fields in the example's `gold_fields` are scored. Drug F1 is reported per dataset and never pooled across
+7. Invalid output is scored as an empty prediction (every gold item FN) and counted in the valid-output rate.
+   Precision/recall/F1 are computed from summed counts (micro); an undefined ratio is reported as 0.0.
+8. Only fields in the example's `gold_fields` are scored. Drug F1 is reported per dataset and never pooled across
    the two CASI tasks (the attribute task labels drug classes like "chemotherapy"; the status task excludes them).
 
 ### 10.2 Match modes
-- **Exact:** string equality after trimming.
+- **Exact:** string equality after trimming. Modes apply to attribute values; drug matching always uses the
+  drug-name normalization of §10.1 (D12), so drug P/R/F1 is the same in both modes.
 - **Relaxed:** after normalization of case, whitespace, punctuation, units ("81mg" = "81 mg"), and
   abbreviations ("po" = "by mouth", "bid" = "twice daily"). The normalization table lives in one place
   (`eval/normalize.py`).
@@ -356,3 +361,4 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D12 | Nov 21 | Drug names: no brand/generic synonym list; match only gold `names` after case/punctuation/whitespace normalization | Predictions must be as specific as the gold label |
 | D13 | Nov 21 | Relaxed mode equates only same-meaning variants (abbreviations, spelling, units); p.r.n./as needed is part of frequency and must be predicted when gold has it | "As needed" vs a fixed schedule is a clinical difference, and dropping it is a failure RQ2 should see |
 | D14 | Nov 21 | No partial credit (no token-overlap mode); only exact and relaxed | Medical setting: a partly right dose or frequency is wrong |
+| D15 | Nov 21 | Scorer details: exact/relaxed modes apply to attribute values only (drug matching always normalized); duplicate predicted drugs grouped before matching; invalid output = empty prediction | Keeps drug matching consistent with D12; duplicates are not double-penalized; invalid outputs cost recall and show up in the valid-output rate |

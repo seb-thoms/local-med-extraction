@@ -17,6 +17,18 @@ Template:
 
 ---
 
+## 2026-11-21 — Sebastian — Scorer + normalization (`medext.eval`)
+- **What:** `normalize.py` (all relaxed-match rules: routes, frequencies incl. p.r.n., units, number words,
+  decimals) and `scorer.py` (matching, alias merging, per-field TP/FP/FN, micro P/R/F1, valid-output rate).
+  Includes the hand-worked example from SPEC §10.4. 144 tests pass.
+- **Files:** `src/medext/eval/{__init__,normalize,scorer}.py`, `tests/eval/test_{normalize,scorer}.py`, `SPEC.md` (§10.1, §10.2, D15)
+- **For others:**
+  - Score with `score_dataset(examples, {id: ExtractionOutput | None}, "relaxed" | "exact")`; pass `None` for
+    invalid output. One dataset per call (casi_status and casi_attr separately).
+  - Pipeline (Akash): save the parsed output **and** a valid flag per example so the scorer can be fed directly.
+  - Don't add normalization rules anywhere else; add them to `eval/normalize.py` with a test.
+  - Not done yet: bootstrap CIs (`eval/stats.py`), hallucination rate, results tables.
+
 ## 2026-11-21 — Sebastian — Scoring rules decided (D12–D14)
 - **What:** No drug synonym list (brand ≠ generic; only gold `names` aliases count). Relaxed mode equates only
   same-meaning variants; p.r.n./as needed is part of frequency and must be predicted when gold has it.
