@@ -17,6 +17,16 @@ Template:
 
 ---
 
+## 2026-11-21 — Swaroop — Rule baseline v1 (`backends/rules.py`)
+- **What:** medSpaCy drug matcher (lexicon file) + regex dose/route/frequency + ConText-style status cues. Values returned as written.
+  Developed on `dev_pool()` only; **not yet frozen or scored on any test set**. Dev micro scores are not predictive (9 snippets, tuned on them).
+- **Files:** `src/medext/backends/rules.py`, `backends/resources/drug_lexicon.txt`, `tests/backends/test_rules.py`, `pyproject.toml` (package-data)
+- **For others:**
+  - `rules.extract(text, config) -> RuleResult(output: ExtractionOutput, raw: str, latency_s, meta)`. `RuleResult` is local to `rules.py`;
+    Akash: if the shared backend return type differs, tell me and I'll adapt.
+  - Lexicon is a hand-written list of common inpatient drugs (not from any test/restricted data). Override with `$MEDEXT_DRUG_LEXICON`.
+  - `rules.py` imports `loguru` (already installed as a medSpaCy dependency) only to silence PyRuSH debug logging.
+
 ## 2026-11-21 — Swaroop — n2c2 not approved (D16); merged Celine's CASI loader
 - **What:** Recorded D16: no fine-tuning, BERT or n2c2 runs. Merged `casi-loader` and `main`; took Sebastian's `schema.py`/`test_schema.py` over Celine's draft on conflict. Removed a duplicate `pandas` line in `environment.yml`.
 - **Files:** `SPEC.md` (§8, §11, D16), `CLAUDE.md` §7, `PLAN.md` Week 5, `environment.yml`, `WORKLOG.md`

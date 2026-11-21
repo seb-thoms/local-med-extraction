@@ -1,0 +1,109 @@
+"""Tests for the rule-based baseline. Snippets are hand-written, not taken from any dataset."""
+
+import pytest
+
+from medext.backends import rules
+from medext.schema import ExtractionOutput
+
+
+def meds(text: str) -> dict[str, dict]:
+    return {m.drug: m.model_dump() for m in rules.extract_medications(text)}
+
+
+def test_extract_returns_valid_output_with_timing_and_meta():
+    res = rules.extract("Start metformin 500 mg p.o. b.i.d.")
+    assert isinstance(res.output, ExtractionOutput)
+    assert ExtractionOutput.model_validate_json(res.raw) == res.output
+    assert res.latency_s >= 0
+    assert res.meta["prompt_version"] == rules.RULES_VERSION
+
+
+def test_no_drugs_gives_empty_list():
+    assert rules.extract_medications("The patient is afebrile and in no distress.") == []
+
+
+def test_basic_attributes_in_numbered_list():
+    out = meds("1. Lisinopril 10 mg p.o. q.d. 2. Furosemide 40 mg IV b.i.d. 3. Heparin 5000 units subcutaneously q.8 h.")
+    assert out["Lisinopril"]["dose"] == ["10 mg"]
+    assert out["Lisinopril"]["route"] == ["p.o."]
+    assert out["Lisinopril"]["frequency"] == ["q.d."]
+    assert out["Furosemide"]["route"] == ["IV"]
+    assert out["Heparin"]["dose"] == ["5000 units"]
+    assert out["Heparin"]["frequency"] == ["q.8 h."]
+
+
+def test_attributes_do_not_leak_to_next_drug():
+    out = meds("Aspirin 81 mg daily and warfarin 5 mg by mouth nightly.")
+    assert out["Aspirin"]["dose"] == ["81 mg"] and out["Aspirin"]["route"] == []
+    assert out["warfarin"]["dose"] == ["5 mg"] and out["warfarin"]["route"] == ["by mouth"]
+
+
+def test_dose_before_drug_with_of_belongs_to_that_drug():
+    out = meds("She took 25 gm of acetaminophen and 1250 mg of diphenhydramine.")
+    assert out["acetaminophen"]["dose"] == ["25 gm"]
+    assert out["diphenhydramine"]["dose"] == ["1250 mg"]
+
+
+def test_prn_stays_with_frequency():
+    out = meds("Morphine 2 mg IV every 4 hours p.r.n. pain.")
+    assert out["Morphine"]["frequency"] == ["every 4 hours p.r.n."]
+
+
+def test_strength_and_tablets_kept_together():
+    assert meds("Percocet 300 mg 2 tablets p.o. q.6h.")["Percocet"]["dose"] == ["300 mg 2 tablets"]
+
+
+def test_release_form_suffix_is_part_of_the_name():
+    assert "OxyContin IR" in meds("Switched to OxyContin IR for pain.")
+    assert "Bactrim SS" in meds("Bactrim SS 1 tablet p.o. q.d.")
+
+
+@pytest.mark.parametrize(
+    "text, drug, status",
+    [
+        ("He is on lisinopril daily.", "lisinopril", "active"),
+        ("Vancomycin was discontinued on day 3.", "Vancomycin", "discontinued"),
+        ("Aspirin was held prior to surgery.", "Aspirin", "discontinued"),
+        ("The patient is allergic to penicillin.", "penicillin", "neither"),
+    ],
+)
+def test_status_cues(text, drug, status):
+    assert meds(text)[drug]["status"] == status
+
+
+def test_switched_from_marks_only_the_old_drug():
+    out = meds("He was switched from dapsone to atovaquone.")
+    assert out["dapsone"]["status"] == "discontinued"
+    assert out["atovaquone"]["status"] == "active"
+
+
+def test_this_was_discontinued_refers_to_previous_sentence():
+    out = meds("She received a course of ceftriaxone. This was discontinued. Vancomycin was continued.")
+    assert out["ceftriaxone"]["status"] == "discontinued"
+    assert out["Vancomycin"]["status"] == "active"
+
+
+def test_repeated_mentions_are_merged_and_discontinued_wins():
+    out = rules.extract_medications("Heparin 5000 units daily. Heparin was discontinued.")
+    assert len(out) == 1
+    assert out[0].status == "discontinued"
+    assert out[0].dose == ["5000 units"]
+
+
+def test_values_are_written_as_in_the_note():
+    out = meds("Lasix 40 MG PO BID")
+    assert out["Lasix"]["dose"] == ["40 MG"] and out["Lasix"]["route"] == ["PO"] and out["Lasix"]["frequency"] == ["BID"]
+
+
+def test_custom_lexicon_via_env(tmp_path, monkeypatch):
+    lex = tmp_path / "lex.txt"
+    lex.write_text("# comment\nfoobarin\n", encoding="utf-8")
+    monkeypatch.setenv("MEDEXT_DRUG_LEXICON", str(lex))
+    rules._lexicon.cache_clear()
+    rules._nlp.cache_clear()
+    try:
+        assert list(meds("Give foobarin 5 mg daily. Also lisinopril.")) == ["foobarin"]
+    finally:
+        monkeypatch.undo()
+        rules._lexicon.cache_clear()
+        rules._nlp.cache_clear()
