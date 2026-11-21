@@ -118,7 +118,7 @@ Every system (prompted models, fine-tuned model, cloud, rules) returns:
   model, the output wrapper (`medications: list[...]`), a gold medication model, and the example model (§2.3).
 - The JSON Schema used for constrained decoding (Ollama / llama.cpp / Claude structured output) is **generated**
   from the output model with `model_json_schema()`. Never hand-write or copy a separate JSON Schema.
-- Output validation is strict: `drug` must be a non-empty string; list fields must be lists (`null` is invalid);
+- Output validation is strict: all five keys must be present; `drug` must be a non-empty string; list fields must be lists (`null` is invalid);
   `status` must be one of the three values; unknown keys are rejected (`extra="forbid"`). Output that fails
   validation is recorded as invalid (§6 step 3), never silently repaired.
 
@@ -341,3 +341,4 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D8 | Nov 12 | Schema defined as Pydantic v2 models; constrained-decoding JSON Schema generated from them | One source of truth for prompting, decoding, fine-tuning targets, and scoring |
 | D9 | Nov 12 | Python 3.12; one conda env `medext` from the committed `environment.yml`; packages via its `pip:` section, pinned `==`; every new package added to the file in the same commit | Four members' agents add packages in parallel; one file keeps environments identical (reproducibility). medspaCy 1.3.1 (spaCy 3.8.18) verified on Python 3.12, Nov 12 |
 | D10 | Nov 12 | Repo layout: one package `medext` under `src/`, folders per job (`data/`, `prompts/`, `backends/`, `pipeline/`, `finetune/`, `eval/`), `tests/` mirrors it; `runs/` gitignored | Four agents write code in parallel; one agreed layout avoids conflicting structures. Full tree in `CLAUDE.md` "Repo layout" |
+| D11 | Nov 21 | `WORKLOG.md` at the repo root: every piece of work adds a short entry (what, files, what others must do) in the same commit; agents read recent entries at session start | Each member works with their own AI agent; the log is how agents learn what others changed |

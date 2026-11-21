@@ -1,0 +1,40 @@
+# WORKLOG.md — What changed, where, and what others need to know
+
+Short running log for teammates **and their AI agents**. Newest entry first.
+
+- **Before starting work:** pull `main` and read the entries since your last session.
+- **When you finish a piece of work:** add an entry at the top, **in the same commit** as the change.
+  Keep it short (3–6 lines). Link files, don't paste code. Never include data or n2c2 content.
+
+Template:
+
+```
+## YYYY-MM-DD — <name> — <one-line title>
+- **What:** what was built or decided
+- **Files:** paths added or changed
+- **For others:** anything teammates must do or know (commands to run, new imports, decisions, breaking changes)
+```
+
+---
+
+## 2026-11-21 — Sebastian — Schema code (`medext.schema`) + package setup
+- **What:** Implemented schema v1 (SPEC §3) as Pydantic v2 models: `Medication`, `ExtractionOutput` (system output),
+  `GoldMedication`, `GoldAnnotation`, `Span` (gold), `Example` (unified record), plus `extraction_json_schema()`
+  for constrained decoding. 35 tests pass.
+- **Files:** `pyproject.toml`, `src/medext/__init__.py`, `src/medext/schema.py`, `tests/test_schema.py`, `WORKLOG.md`
+- **For others:**
+  - One-time, in the `medext` env: `pip install -e . --no-build-isolation`, then `pytest` from the repo root.
+  - Import from `medext.schema`; don't redefine fields. Use `extraction_json_schema()` for Ollama/llama.cpp/Claude.
+  - System output: **all five keys required**; lists must be lists (`[]`, never `null`); unknown keys and type
+    coercion rejected. A `ValidationError` = invalid output (count it; don't repair).
+  - `Example` checks gold against `gold_fields`: status set iff `"status"` declared; undeclared attribute fields
+    must be empty. Allowed `source`: `casi_status`, `casi_attr`, `mtsamples`, `perturbation`, `n2c2`;
+    `split`: `train`, `validation`, `dev`, `test`. Loaders (Celine) should build `Example` objects.
+
+## 2026-11-12 — Sebastian — Repo layout, environment, schema v1, CASI split
+- **What:** Agreed schema v1, CASI split (released 5/100, `casi_attr_0004` quarantined), models (CLAUDE.md §6),
+  dates (PLAN.md), shared conda env `medext` (Python 3.12; medspaCy 1.3.1 verified), repo layout under `src/medext/`.
+  All recorded as decisions D1–D10 in SPEC §14.
+- **Files:** `CLAUDE.md`, `SPEC.md`, `PLAN.md`, `environment.yml`, `.gitignore` (`runs/`)
+- **For others:** create the env with `conda env create -f environment.yml`; new packages go in that file (pinned `==`).
+  Put code in the folder for its job (CLAUDE.md "Repo layout").

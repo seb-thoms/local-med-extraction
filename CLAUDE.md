@@ -4,8 +4,10 @@ NLP final project (team of 4: Nov 2 – Dec 8, 2026; submission Tue Dec 8).
 This file describes what the project is and the rules that must be followed. The environment and repo layout
 are fixed (see "Environment" and "Repo layout"); other conventions are decided as we go.
 
-**For AI agents working in this repo (each team member uses their own):** read `SPEC.md` (technical spec) and
-`PLAN.md` (owners and dates) before implementing anything. Settled decisions are in `SPEC.md` §14 — treat them as
+**For AI agents working in this repo (each team member uses their own):** at the start of a session, read the recent
+entries in `WORKLOG.md` (what teammates changed, where, and what you need to do). **When you finish a piece of work,
+add a short entry at the top of `WORKLOG.md` in the same commit**, using its template.
+Read `SPEC.md` (technical spec) and `PLAN.md` (owners and dates) before implementing anything. Settled decisions are in `SPEC.md` §14 — treat them as
 fixed and don't change them without a team decision; open questions are in `SPEC.md` §13 — ask, don't guess.
 When a new decision is made, record it in `SPEC.md` §14 and update every md file it affects.
 **Whenever you add or upgrade a Python package, add it to `environment.yml` (pinned with `==`) in the same commit**
@@ -151,7 +153,8 @@ on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus ru
 ## Environment
 
 - **Python 3.12**, one shared conda environment `medext`, defined in `environment.yml` at the repo root.
-  Create it with `conda env create -f environment.yml`.
+  Create it with `conda env create -f environment.yml`, then (once, inside the env) install our package in
+  editable mode: `pip install -e . --no-build-isolation`. Run tests with `pytest` from the repo root.
 - Conda provides Python only. **All packages go in the `pip:` section of `environment.yml`, pinned with `==`.**
 - **To add a package:** add it to `environment.yml`, run `conda env update -f environment.yml --prune`, and commit
   the file in the same commit as the code that needs it. **Never** `pip install` / `conda install` a package
@@ -170,7 +173,9 @@ don't create new top-level folders or a second package without a team decision.
 ```
 local-med-extraction/
 ├── CLAUDE.md, SPEC.md, PLAN.md, README.md
+├── WORKLOG.md                 # running log of changes; read it at session start, add an entry per piece of work
 ├── environment.yml            # shared env (see "Environment")
+├── pyproject.toml             # makes src/medext importable (pip install -e .); dependencies stay in environment.yml
 ├── src/medext/
 │   ├── schema.py              # Pydantic models: the ONLY schema definition (SPEC §3). Everyone imports it.
 │   ├── data/                  # Celine — loaders → unified Example format, splits, quarantine, n2c2 mapping
@@ -201,8 +206,8 @@ Rules:
 - **Dataset-specific logic stays in `data/`.** Everything downstream works on the unified `Example` format.
 - **System-specific logic stays in `backends/`.** The scorer has no per-system code.
 - Tests for a module go in the matching path under `tests/`. Run all tests with `pytest` from the repo root.
-- Not set up yet: `pyproject.toml` with an editable install (`pip install -e .`) so `import medext` works.
-  It is added with the first code (`schema.py`).
+- `medext.schema` exists (Nov 21): system output `Medication` / `ExtractionOutput`, gold `GoldMedication` /
+  `GoldAnnotation` / `Span`, unified record `Example`, and `extraction_json_schema()` for constrained decoding.
 
 ---
 
