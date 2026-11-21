@@ -17,6 +17,13 @@ Template:
 
 ---
 
+## 2026-11-21 — Sebastian — PR-only workflow (D18)
+- **What:** From now on every change goes through a pull request reviewed and approved by a teammate;
+  no direct pushes to `main`.
+- **Files:** `CLAUDE.md` (agent note), `PLAN.md` (working agreements), `SPEC.md` (D18), `WORKLOG.md`
+- **For others:** work on `<name>/<topic>` branches; open a PR with what/why/testing/what to check; review each
+  other's PRs. Your agents read this rule in CLAUDE.md.
+
 ## 2026-11-21 — Swaroop — n2c2 not approved (D16); merged Celine's CASI loader
 - **What:** Recorded D16: no fine-tuning, BERT or n2c2 runs. Merged `casi-loader` and `main`; took Sebastian's `schema.py`/`test_schema.py` over Celine's draft on conflict. Removed a duplicate `pandas` line in `environment.yml`.
 - **Files:** `SPEC.md` (§8, §11, D16), `CLAUDE.md` §7, `PLAN.md` Week 5, `environment.yml`, `WORKLOG.md`
