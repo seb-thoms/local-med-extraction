@@ -212,6 +212,7 @@ Rules:
   `GoldAnnotation` / `Span`, unified record `Example`, and `extraction_json_schema()` for constrained decoding.
 - `medext.eval.scorer` exists (Nov 21): `score_dataset(examples, predictions, mode)` with `predictions` =
   `{example_id: ExtractionOutput or None (invalid)}`; mode `"exact"` or `"relaxed"`. One dataset per call.
+  `medext.eval.stats`: `bootstrap_ci` and `paired_bootstrap` on the returned `DatasetScore`.
 
 ---
 

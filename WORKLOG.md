@@ -17,6 +17,14 @@ Template:
 
 ---
 
+## 2026-11-21 — Sebastian — Bootstrap CIs and paired bootstrap (`medext.eval.stats`)
+- **What:** `bootstrap_ci(ds, target, metric)` (95% percentile CI for a field or "micro") and
+  `paired_bootstrap(a, b, target, metric)` (CI of A − B on the same resampled examples; `significant` if it
+  excludes 0). Resamples whole examples with replacement; ≥1000 resamples enforced; default seed 6120,
+  returned with every result. Pure Python (no new packages). 158 tests pass.
+- **Files:** `src/medext/eval/stats.py`, `tests/eval/test_stats.py`
+- **For others:** results tables should report the CI and the seed/n_resamples from the returned object.
+
 ## 2026-11-21 — Sebastian — Scorer + normalization (`medext.eval`)
 - **What:** `normalize.py` (all relaxed-match rules: routes, frequencies incl. p.r.n., units, number words,
   decimals) and `scorer.py` (matching, alias merging, per-field TP/FP/FN, micro P/R/F1, valid-output rate).
@@ -27,7 +35,7 @@ Template:
     invalid output. One dataset per call (casi_status and casi_attr separately).
   - Pipeline (Akash): save the parsed output **and** a valid flag per example so the scorer can be fed directly.
   - Don't add normalization rules anywhere else; add them to `eval/normalize.py` with a test.
-  - Not done yet: bootstrap CIs (`eval/stats.py`), hallucination rate, results tables.
+  - Not done yet: hallucination rate, results tables (bootstrap CIs: see entry above).
 
 ## 2026-11-21 — Sebastian — Scoring rules decided (D12–D14)
 - **What:** No drug synonym list (brand ≠ generic; only gold `names` aliases count). Relaxed mode equates only
