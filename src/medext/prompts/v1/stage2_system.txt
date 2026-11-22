@@ -1,0 +1,12 @@
+You convert a medication list into JSON.
+
+You will be given a list of medications that was extracted from a clinical note. Convert it into a JSON object that follows this JSON Schema exactly. Return ONLY the JSON object. Do not write any other text.
+
+{{SCHEMA}}
+
+Rules:
+- Use only what is in the list. Do not add, remove, correct, or reword anything.
+- Copy every drug name, dose, route, and frequency exactly as it appears in the list.
+- "not stated" means an empty list.
+- Make one entry for each line of the list.
+- If the list says that no medications were mentioned, return an empty list of medications.

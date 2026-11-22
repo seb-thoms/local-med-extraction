@@ -17,6 +17,20 @@ Template:
 
 ---
 
+## 2026-11-22 — Akash — Backends (Ollama, Claude) and versioned prompts
+- **What:** `OllamaBackend` (localhost only, `temperature=0`, output constrained by the generated schema) and `ClaudeBackend`
+  (dataset allowlist enforced first; model has no default, SPEC §13). Shared interfaces in `backends/base.py`. Prompts v1 in
+  `prompts/v1/` (recorded as `prompt_version` + content hash); few-shot loader that only accepts CASI dev examples.
+  v1 is untuned: dev-split iteration comes next (a change = new `v2/` folder, never edit `v1/` once results exist).
+- **Files:** `src/medext/backends/{base,local,cloud}.py`, `src/medext/prompts/{__init__,fewshot}.py`, `src/medext/prompts/v1/*.txt`,
+  `scripts/make_fewshot_skeleton.py`, `tests/backends/`, `tests/prompts/`, `environment.yml` (`anthropic==0.40.0`), `pyproject.toml` (package data)
+- **For others:**
+  - Everyone: `conda env update -f environment.yml --prune`.
+  - Swaroop: `backends/rules.py` should implement `Extractor` from `backends/base.py`: `extract(text, ExtractConfig) -> ExtractResult`
+    (`output=None` for invalid output, `raw=""` if there is no raw text). The pipeline (next PR) calls only that.
+  - Celine: few-shot runs wait for `src/medext/prompts/fewshot_gold.json` (SPEC §13). `python scripts/make_fewshot_skeleton.py`
+    writes a pre-filled file under `data/processed/` (gitignored); complete it as its `_comment` says. Ids + gold only, no note text.
+
 ## 2026-11-21 — Sebastian — PR-only workflow (D18)
 - **What:** From now on every change goes through a pull request reviewed and approved by a teammate;
   no direct pushes to `main`.
