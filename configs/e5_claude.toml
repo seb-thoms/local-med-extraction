@@ -1,0 +1,30 @@
+# E5 (SPEC §11): Claude API upper bound, public data only (CASI, MTSamples, perturbation).
+# NOT READY TO RUN, two team decisions are still open:
+#   1. the Claude model (SPEC §13): set `models` below; the runner refuses an empty list.
+#   2. the setting: "best setting from E1/E2": set `prompting` and `stages` once those results exist.
+# Needs ANTHROPIC_API_KEY in the environment. The datasets are checked here and again by the backend on every call.
+
+[experiment]
+id = "E5"
+description = "Claude API upper bound at the best E1/E2 setting"
+seed = 42
+
+[backend]
+kind = "claude"
+max_tokens = 1024
+
+[grid]
+models = []                      # <- the Claude model goes here
+prompting = ["zero_shot"]        # <- replace with the best setting from E1/E2
+stages = ["single_stage"]        # <- replace with the best setting from E1/E2
+datasets = ["casi_status", "casi_attr", "mtsamples", "perturbation"]
+split = "test"
+
+[prompts]
+version = "v1"
+n_shots = 3
+
+[pipeline]
+chunk_max_chars = 3000
+chunk_overlap_chars = 300
+max_retries = 0

@@ -75,6 +75,7 @@ class ExtractResult:
     stage1: str | None = None  # two-stage: the free-text answer of call 1
     prompt_tokens: int | None = None  # summed over all calls made for this text
     completion_tokens: int | None = None
+    load_duration_s: float | None = None  # model load time inside `latency_s` (local servers), for speed profiling
     retries: int = 0  # logged whenever a retry happened (SPEC §6 step 3)
     warnings: list[str] = field(default_factory=list)
 

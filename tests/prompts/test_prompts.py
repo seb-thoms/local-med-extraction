@@ -1,7 +1,6 @@
 """Tests for medext.prompts (SPEC.md §5): templates, rendering, message construction."""
 
 import json
-from dataclasses import replace
 from pathlib import Path
 
 import pytest

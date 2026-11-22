@@ -17,6 +17,21 @@ Template:
 
 ---
 
+## 2026-11-22 — Akash — Pipeline, runner, configs (E1, E2, E5)
+- **What:** chunk, extract (zero/few-shot x single/two-stage), strict parse, merge, ground, save; resumable. `scripts/run_experiment.py
+  <config>` runs a config's whole grid into `runs/<run_id>/`; `scripts/smoke_test.py` checks one model end to end. Policies the SPEC left
+  open are proposed as D20. E1 and E2 configs are ready (6 models x 2 stages x 4 datasets); datasets without a loader and few-shot
+  runs are SKIPPED with a reason, E5 (Claude) refuses to run until the model and best setting are chosen.
+- **Files:** `src/medext/pipeline/*`, `scripts/{run_experiment,smoke_test}.py`, `configs/*.toml`, `tests/pipeline/`, `tests/backends/test_network_boundary.py`, `SPEC.md` (D20), `README.md`
+- **For others:**
+  - Sebastian: `load_predictions(run_dir, grounded=False|True)` (in `medext.pipeline.run`) returns `{id: ExtractionOutput | None}` for
+    `score_dataset` (False = grounding off, True = on). `load_metadata(run_dir)` has model, quantization, setting, seed, commit,
+    hardware, and a `summary` (valid-output rate, `n_ungrounded` / `n_values` for the hallucination rate, latency). Latency is wall
+    clock per example; the first call of a run also loads the model, so for speed profiling subtract each chunk's `load_duration_s`.
+  - Swaroop: 8B runs use the same configs: `python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.1-8b`.
+  - Celine: when the MTSamples / perturbation loaders are merged, add them to `load_examples()` in `scripts/run_experiment.py`
+    (runs for them are skipped until then). Few-shot runs still wait for `prompts/fewshot_gold.json`.
+
 ## 2026-11-22 — Akash — Backends (Ollama, Claude) and versioned prompts
 - **What:** `OllamaBackend` (localhost only, `temperature=0`, output constrained by the generated schema) and `ClaudeBackend`
   (dataset allowlist enforced first; model has no default, SPEC §13). Shared interfaces in `backends/base.py`. Prompts v1 in

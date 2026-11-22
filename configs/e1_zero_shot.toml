@@ -1,0 +1,32 @@
+# E1 (SPEC §11): zero-shot, single-stage and two-stage, five small models + Llama 3.1 8B (reference).
+# Run all:           python scripts/run_experiment.py configs/e1_zero_shot.toml
+# One model only:    python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.1-8b
+# Datasets without a loader yet (mtsamples, perturbation) are skipped with a message until their loaders exist.
+# Ollama tags are the default (4-bit) builds; the quantization actually used is read from the server and recorded.
+
+[experiment]
+id = "E1"
+description = "Zero-shot, single/two-stage, small models + 8B"
+seed = 42
+
+[backend]
+kind = "ollama"
+host = "http://localhost:11434"
+allowed_hosts = ["localhost", "127.0.0.1"]
+num_ctx = 4096
+max_tokens = 1024
+
+[grid]
+models = ["llama3.2:1b", "llama3.2:3b", "qwen2.5:1.5b", "qwen2.5:3b", "phi3.5", "llama3.1:8b"]
+prompting = ["zero_shot"]
+stages = ["single_stage", "two_stage"]
+datasets = ["casi_status", "casi_attr", "mtsamples", "perturbation"]
+split = "test"
+
+[prompts]
+version = "v1"
+
+[pipeline]
+chunk_max_chars = 3000
+chunk_overlap_chars = 300
+max_retries = 0
