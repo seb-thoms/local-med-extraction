@@ -33,7 +33,7 @@ ATTRIBUTE_FIELDS: tuple[str, ...] = ("dose", "route", "frequency")
 # Field names used in gold character spans.
 SpanField = Literal["drug", "dose", "route", "frequency", "duration", "reason"]
 
-Source = Literal["casi_status", "casi_attr", "mtsamples", "perturbation", "n2c2"]
+Source = Literal["casi_status", "casi_attr", "mtsamples", "perturbation", "n2c2", "maccrobat"]
 Split = Literal["train", "validation", "dev", "test"]
 
 

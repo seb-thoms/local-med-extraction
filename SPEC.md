@@ -38,6 +38,7 @@ output against gold labels with one shared scorer.
 | n2c2 2018 Track 2 | Gold | Local and cluster only — **never Claude API, never displayed** | official train 303 / test 202; 10% of train held out as validation |
 | MTSamples | ~50 hand-labeled | All, including Claude API | test only |
 | Perturbation set | ~100 hand-labeled | All, including Claude API | test only |
+| MACCROBAT2020 (figshare, CC BY 4.0) | Gold (200 case reports) | All local systems; Claude API **TBD** | test only (D19) |
 | Asclepius | None | Debugging only | not scored |
 
 ### 2.2 First task: document the CASI format
@@ -148,6 +149,7 @@ outputs the full schema on every dataset.
 | CASI attributes (`casi_attr`) | drug, dose, route, frequency |
 | MTSamples, perturbation set (labeled by us) | drug, dose, route, frequency, status |
 | n2c2 2018 | drug, dose, route, frequency |
+| MACCROBAT2020 (`maccrobat`) | drug, dose, route, frequency |
 
 ### 3.4 Mapping from source labels
 Mappings live in one place, with tests.
@@ -366,3 +368,4 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D15 | Nov 21 | Scorer details: exact/relaxed modes apply to attribute values only (drug matching always normalized); duplicate predicted drugs grouped before matching; invalid output = empty prediction | Keeps drug matching consistent with D12; duplicates are not double-penalized; invalid outputs cost recall and show up in the valid-output rate |
 | D16 | Nov 21 | n2c2 access **not approved** at the Nov 20 gate: no fine-tuning (E6), no BERT baseline, no n2c2 test runs; fine-tuning becomes future work. Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling (PLAN.md Week 5) | No legitimate training data (never train on CASI, MTSamples or perturbation, §8). CASI test, MTSamples and the perturbation set remain the test sets; RQ4 is not answered |
 | D18 | Nov 21 | All changes go through pull requests: branch `<name>/<topic>`, PR into `main`, at least one teammate approves before merge; no direct pushes to `main` | Every teammate reviews and learns what others changed; catches problems (e.g. PR #1 review found the duplicate-drug gold issue) before they reach `main` |
+| D19 | Nov 21 | Add MACCROBAT2020 as a public, test-only dataset (`source = "maccrobat"`; gold_fields drug, dose, route, frequency; attributes kept only when linked to a medication) | n2c2 not approved (D16); the only other gold set with dose/route/frequency. Case reports, not notes; frequency sparse (19 of 843 medications). See docs/MACCROBAT_FORMAT.md |

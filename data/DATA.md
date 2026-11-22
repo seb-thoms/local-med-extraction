@@ -13,3 +13,23 @@ git clone https://huggingface.co/datasets/mitclinicalml/clinical-ie data/raw/cas
 ```
 
 Keep `data/raw/casi/` unchanged; write any processed files to `data/processed/`.
+
+## MACCROBAT (case reports, test only)
+
+Caufield (2019/2020), CC BY 4.0. We use the MACCROBAT2020 release.
+
+1. Download Version 2 from https://figshare.com/articles/dataset/MACCROBAT2018/9764942
+2. Unzip into `data/raw/maccrobat/` (the loader finds the `MACCROBAT2020/` folder
+   inside it and ignores `MACCROBAT2018/`).
+
+Keep `data/raw/maccrobat/` unchanged.
+
+## MACCROBAT (case reports, test only)
+
+Caufield (2019/2020), CC BY 4.0. We use the MACCROBAT2020 release.
+
+1. Download Version 2 from https://figshare.com/articles/dataset/MACCROBAT2018/9764942
+2. Unzip into `data/raw/maccrobat/` (the loader finds the `MACCROBAT2020/` folder
+   inside it and ignores `MACCROBAT2018/`).
+
+Keep `data/raw/maccrobat/` unchanged.

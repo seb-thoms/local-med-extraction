@@ -17,6 +17,11 @@ Template:
 
 ---
 
+## 2026-11-21 — Celine — MACCROBAT2020 loader (test only), brat reader, D19
+- **What:** Loads 200 MACCROBAT2020 case reports into Example records (843 medications). Dose/route/frequency kept only when linked to a drug by MODIFY; follows IDENTICAL aliases, coreference, and attribute chains; discontinuous spans kept per fragment; merges by normalize_drug. Proposed D19 to add it as a test-only dataset. 185 tests pass.
+- **Files:** src/medext/data/{brat,maccrobat}.py, tests/data/test_maccrobat.py, src/medext/schema.py (Source += "maccrobat"), docs/MACCROBAT_FORMAT.md, data/DATA.md, SPEC.md (2.1, 3.3, D19), WORKLOG.md
+- **For others:** Download per data/DATA.md. load_maccrobat() is test-only: never use for prompts, few-shot, or rules. Frequency is sparse (19 medications): report its CI. Open: may the Claude API run on it (section 4)?
+
 ## 2026-11-21 — Sebastian — PR-only workflow (D18)
 - **What:** From now on every change goes through a pull request reviewed and approved by a teammate;
   no direct pushes to `main`.
