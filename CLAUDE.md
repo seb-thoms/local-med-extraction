@@ -219,6 +219,9 @@ Rules:
 - `medext.eval.scorer` exists (Nov 21): `score_dataset(examples, predictions, mode)` with `predictions` =
   `{example_id: ExtractionOutput or None (invalid)}`; mode `"exact"` or `"relaxed"`. One dataset per call.
   `medext.eval.stats`: `bootstrap_ci` and `paired_bootstrap` on the returned `DatasetScore`.
+- `medext.backends` exists (Nov 22): `base.py` (`LLMBackend`, `Extractor`, `ExtractResult`, `ExtractConfig`), `local.py` (`OllamaBackend`),
+  `cloud.py` (`ClaudeBackend`, dataset allowlist). `medext.prompts` exists: versioned templates in `prompts/v1/`, `load_prompt_set()`,
+  `load_fewshot()` (dev pool only; needs `prompts/fewshot_gold.json`, SPEC §13).
 
 ---
 

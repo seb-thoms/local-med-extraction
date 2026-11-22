@@ -1,0 +1,11 @@
+Rules:
+1. List one entry per distinct medication. If a medication is mentioned several times, give one entry and combine what the note says about it.
+2. drug: the medication name exactly as written in the note, with the same spelling and capitalization. Do not replace a brand name with its generic name or the reverse.
+3. dose, route and frequency: copy each value exactly as written in the note. Do not expand abbreviations (b.i.d. stays b.i.d.), do not convert units, do not rewrite numbers. A dose can combine strength and count, as in "300 mg 2 tablets". If the note says p.r.n. or as needed, keep it as part of the frequency.
+4. If the note does not state a dose, route, or frequency for a medication, leave it empty. Never guess or infer a value that is not in the note.
+5. If a medication has several doses, routes, or frequencies, include each one. Include a value only if it belongs to that medication.
+6. status is required for every medication:
+   - active: the patient is taking the medication, or it is being started or continued.
+   - discontinued: the medication was stopped, or is temporarily on hold.
+   - neither: every other mention, for example an allergy, a medication that is only being considered or recommended, or one the patient is not taking.
+7. If the note mentions no medications, report that there are none.
