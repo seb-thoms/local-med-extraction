@@ -222,6 +222,9 @@ Rules:
 - `medext.backends` exists (Nov 22): `base.py` (`LLMBackend`, `Extractor`, `ExtractResult`, `ExtractConfig`), `local.py` (`OllamaBackend`),
   `cloud.py` (`ClaudeBackend`, dataset allowlist). `medext.prompts` exists: versioned templates in `prompts/v1/`, `load_prompt_set()`,
   `load_fewshot()` (dev pool only; needs `prompts/fewshot_gold.json`, SPEC §13).
+- `medext.pipeline` exists (Nov 22): `chunk`, `parse`, `merge`, `ground`, `extract` (`PromptedExtractor`), `run` (`run_dataset`,
+  `load_predictions`), `config`/`factory`. It never loads datasets; `scripts/run_experiment.py <configs/eN.toml>` does that and
+  writes `runs/<run_id>/` (resumable). `scripts/smoke_test.py` checks a model end to end. Policies: SPEC D20.
 
 ---
 

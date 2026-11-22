@@ -213,6 +213,8 @@ Requirements:
    ungrounded values. Store both raw and grounded (ungrounded values removed) outputs.
 6. **Save:** per-example predictions plus run metadata (§9).
 
+Policies the steps above leave open (merge conflicts, invalid chunks, what grounding counts, two-stage prompts): D20.
+
 ---
 
 ## 7. Rule-based baseline
@@ -336,7 +338,8 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 - **Few-shot example gold:** no CASI dev snippet has gold for all five fields (status snippets lack
   dose/route/frequency; attr snippets lack status), but few-shot examples must show the full output schema.
   Proposal: Celine hand-completes the missing fields for the dev snippets used as few-shot examples, stored
-  separately from the released gold and used only as prompt examples (never scored).
+  separately from the released gold and used only as prompt examples (never scored). Status: the loader and a skeleton generator (`scripts/make_fewshot_skeleton.py`) exist;
+  few-shot runs wait only for the completed `src/medext/prompts/fewshot_gold.json`.
 
 Resolved decisions are listed in §14.
 
@@ -366,3 +369,4 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D15 | Nov 21 | Scorer details: exact/relaxed modes apply to attribute values only (drug matching always normalized); duplicate predicted drugs grouped before matching; invalid output = empty prediction | Keeps drug matching consistent with D12; duplicates are not double-penalized; invalid outputs cost recall and show up in the valid-output rate |
 | D16 | Nov 21 | n2c2 access **not approved** at the Nov 20 gate: no fine-tuning (E6), no BERT baseline, no n2c2 test runs; fine-tuning becomes future work. Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling (PLAN.md Week 5) | No legitimate training data (never train on CASI, MTSamples or perturbation, §8). CASI test, MTSamples and the perturbation set remain the test sets; RQ4 is not answered |
 | D18 | Nov 21 | All changes go through pull requests: branch `<name>/<topic>`, PR into `main`, at least one teammate approves before merge; no direct pushes to `main` | Every teammate reviews and learns what others changed; catches problems (e.g. PR #1 review found the duplicate-drug gold issue) before they reach `main` |
+| D20 | Nov 22 | Pipeline policies, proposed by Akash (settled when a teammate approves the PR): (a) merge keeps the first occurrence's `status` and counts conflicts; (b) an example is valid only if all of its chunks are valid; (c) grounding = surface match of the lowercase-alphanumeric form on token borders of the note; the drug and each dose/route/frequency value count as one value each, an ungrounded drug removes its medication, `status` is not checked; (d) two-stage call 2 sees only the free-text answer, few-shot examples are shown to call 1 only; (e) the few-shot gold file holds ids and completed gold only, never note text | SPEC §6 leaves these open and runs must be comparable and reproducible. Each is visible per run (`status_conflicts`, per-chunk validity and raw output, raw and grounded outputs, ungrounded values listed), so their effect can be checked and changed without guessing |
