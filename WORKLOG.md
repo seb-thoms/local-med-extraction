@@ -45,17 +45,6 @@ Template:
     `prompt_hash`. A rules run (E3) still needs a config/factory entry in `pipeline/` (not added: your area); say if you want me to.
   - `rules.py` imports `loguru` (installed with medSpaCy) only to silence PyRuSH debug logging.
 
-## 2026-11-21 — Sebastian — Loader fixes after PR #1 review (D17); loader↔scorer integration test
-- **What:** CASI attr loader merges gold medications that share a normalized drug name in one snippet (D17;
-  3 test snippets). Loader now uses `eval.normalize.normalize_drug` instead of its own copy. Leak-guard test
-  now covers `backends/` (where `rules.py` lives). New integration test: gold fed back as a prediction must
-  score 1.0 on every CASI task/split/mode. `docs/CASI_FORMAT.md` updated to the current loader.
-  `.gitattributes`: `WORKLOG.md merge=union` so parallel entries don't conflict. 184 tests pass.
-- **Files:** `src/medext/data/{casi,dev}.py`, `tests/data/{test_casi,test_dev}.py`, `tests/eval/test_casi_integration.py`,
-  `docs/CASI_FORMAT.md`, `SPEC.md` (§3.4, D17), `.gitattributes`, `WORKLOG.md`
-- **For others:** Celine — please review D17 and the doc changes. Everyone — prompt/pipeline/backend code must get
-  dev data from `medext.data.dev.dev_pool()`; importing `medext.data.casi` there now fails a test. After a
-  `merge=union` merge, check that WORKLOG entries are still in order.
 ## 2026-11-22 — Akash — Pipeline, runner, configs (E1, E2, E5)
 - **What:** chunk, extract (zero/few-shot x single/two-stage), strict parse, merge, ground, save; resumable. `scripts/run_experiment.py
   <config>` runs a config's whole grid into `runs/<run_id>/`; `scripts/smoke_test.py` checks one model end to end. Policies the SPEC left
@@ -84,6 +73,18 @@ Template:
     (`output=None` for invalid output, `raw=""` if there is no raw text). The pipeline (next PR) calls only that.
   - Celine: few-shot runs wait for `src/medext/prompts/fewshot_gold.json` (SPEC §13). `python scripts/make_fewshot_skeleton.py`
     writes a pre-filled file under `data/processed/` (gitignored); complete it as its `_comment` says. Ids + gold only, no note text.
+
+## 2026-11-21 — Sebastian — Loader fixes after PR #1 review (D17); loader↔scorer integration test
+- **What:** CASI attr loader merges gold medications that share a normalized drug name in one snippet (D17;
+  3 test snippets). Loader now uses `eval.normalize.normalize_drug` instead of its own copy. Leak-guard test
+  now covers `backends/` (where `rules.py` lives). New integration test: gold fed back as a prediction must
+  score 1.0 on every CASI task/split/mode. `docs/CASI_FORMAT.md` updated to the current loader.
+  `.gitattributes`: `WORKLOG.md merge=union` so parallel entries don't conflict. 184 tests pass.
+- **Files:** `src/medext/data/{casi,dev}.py`, `tests/data/{test_casi,test_dev}.py`, `tests/eval/test_casi_integration.py`,
+  `docs/CASI_FORMAT.md`, `SPEC.md` (§3.4, D17), `.gitattributes`, `WORKLOG.md`
+- **For others:** Celine — please review D17 and the doc changes. Everyone — prompt/pipeline/backend code must get
+  dev data from `medext.data.dev.dev_pool()`; importing `medext.data.casi` there now fails a test. After a
+  `merge=union` merge, check that WORKLOG entries are still in order.
 
 ## 2026-11-21 — Sebastian — PR-only workflow (D18)
 - **What:** From now on every change goes through a pull request reviewed and approved by a teammate;
