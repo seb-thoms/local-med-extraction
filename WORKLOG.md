@@ -17,15 +17,57 @@ Template:
 
 ---
 
-## 2026-11-21 — Swaroop — Rule baseline v1 (`backends/rules.py`)
-- **What:** medSpaCy drug matcher (lexicon file) + regex dose/route/frequency + ConText-style status cues. Values returned as written.
-  Developed on `dev_pool()` only; **not yet frozen or scored on any test set**. Dev micro scores are not predictive (9 snippets, tuned on them).
-- **Files:** `src/medext/backends/rules.py`, `backends/resources/drug_lexicon.txt`, `tests/backends/test_rules.py`, `pyproject.toml` (package-data)
+## 2026-11-22 — Swaroop — Rule baseline v1 + FDA-based lexicon (`backends/rules.py`, `backends/lexicon.py`)
+- **What:** medSpaCy drug matcher + regex dose/route/frequency + ConText-style status cues, implementing `Extractor`
+  (`RulesExtractor`, `ExtractResult`; invalid output is never produced). Drug lexicon is generated from the openFDA NDC
+  directory (prescription names) plus a CASI-dev-gold supplement (D21); there is no hand-written list in the repo.
+  RxNorm access was not granted in time; DrugBank's open vocabulary was evaluated and dropped (no brand names, lab-compound
+  false positives). **Not frozen, not scored on any test set.** Dev scores are meaningless by construction (the supplement
+  comes from dev gold); FDA-only coverage on dev was 9/14 (status) and 6/12 (attr) gold drugs.
+- **Files:** `src/medext/backends/{rules,lexicon}.py`, `scripts/build_rules_lexicon.py`, `tests/backends/test_{rules,lexicon}.py`,
+  `SPEC.md` (§7, D21), `data/DATA.md`
 - **For others:**
-  - `rules.extract(text, config) -> RuleResult(output: ExtractionOutput, raw: str, latency_s, meta)`. `RuleResult` is local to `rules.py`;
-    Akash: if the shared backend return type differs, tell me and I'll adapt.
-  - Lexicon is a hand-written list of common inpatient drugs (not from any test/restricted data). Override with `$MEDEXT_DRUG_LEXICON`.
-  - `rules.py` imports `loguru` (already installed as a medSpaCy dependency) only to silence PyRuSH debug logging.
+  - To run the rules you need the lexicon: download the NDC JSON (`data/DATA.md`), then `python scripts/build_rules_lexicon.py`.
+    Without it `RulesExtractor` raises `LexiconNotFound` with these instructions. Tests use mini fixtures and need no data.
+  - Akash: `RulesExtractor().describe()` reports `system="rules"`, `prompt_version="rules-v1"` and the lexicon hash as
+    `prompt_hash`. A rules run (E3) still needs a config/factory entry in `pipeline/` (not added: your area); say if you want me to.
+  - `rules.py` imports `loguru` (installed with medSpaCy) only to silence PyRuSH debug logging.
+
+## 2026-11-22 — Akash — Pipeline, runner, configs (E1, E2, E5)
+- **What:** chunk, extract (zero/few-shot x single/two-stage), strict parse, merge, ground, save; resumable. `scripts/run_experiment.py
+  <config>` runs a config's whole grid into `runs/<run_id>/`; `scripts/smoke_test.py` checks one model end to end. Policies the SPEC left
+  open are proposed as D20. E1 and E2 configs are ready (6 models x 2 stages x 4 datasets); datasets without a loader and few-shot
+  runs are SKIPPED with a reason, E5 (Claude) refuses to run until the model and best setting are chosen.
+- **Files:** `src/medext/pipeline/*`, `scripts/{run_experiment,smoke_test}.py`, `configs/*.toml`, `tests/pipeline/`, `tests/backends/test_network_boundary.py`, `SPEC.md` (D20), `README.md`
+- **For others:**
+  - Sebastian: `load_predictions(run_dir, grounded=False|True)` (in `medext.pipeline.run`) returns `{id: ExtractionOutput | None}` for
+    `score_dataset` (False = grounding off, True = on). `load_metadata(run_dir)` has model, quantization, setting, seed, commit,
+    hardware, and a `summary` (valid-output rate, `n_ungrounded` / `n_values` for the hallucination rate, latency). Latency is wall
+    clock per example; the first call of a run also loads the model, so for speed profiling subtract each chunk's `load_duration_s`.
+  - Swaroop: 8B runs use the same configs: `python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.1-8b`.
+  - Celine: when the MTSamples / perturbation loaders are merged, add them to `load_examples()` in `scripts/run_experiment.py`
+    (runs for them are skipped until then). Few-shot runs still wait for `prompts/fewshot_gold.json`.
+
+## 2026-11-22 — Akash — Backends (Ollama, Claude) and versioned prompts
+- **What:** `OllamaBackend` (localhost only, `temperature=0`, output constrained by the generated schema) and `ClaudeBackend`
+  (dataset allowlist enforced first; model has no default, SPEC §13). Shared interfaces in `backends/base.py`. Prompts v1 in
+  `prompts/v1/` (recorded as `prompt_version` + content hash); few-shot loader that only accepts CASI dev examples.
+  v1 is untuned: dev-split iteration comes next (a change = new `v2/` folder, never edit `v1/` once results exist).
+- **Files:** `src/medext/backends/{base,local,cloud}.py`, `src/medext/prompts/{__init__,fewshot}.py`, `src/medext/prompts/v1/*.txt`,
+  `scripts/make_fewshot_skeleton.py`, `tests/backends/`, `tests/prompts/`, `environment.yml` (`anthropic==0.40.0`), `pyproject.toml` (package data)
+- **For others:**
+  - Everyone: `conda env update -f environment.yml --prune`.
+  - Swaroop: `backends/rules.py` should implement `Extractor` from `backends/base.py`: `extract(text, ExtractConfig) -> ExtractResult`
+    (`output=None` for invalid output, `raw=""` if there is no raw text). The pipeline (next PR) calls only that.
+  - Celine: few-shot runs wait for `src/medext/prompts/fewshot_gold.json` (SPEC §13). `python scripts/make_fewshot_skeleton.py`
+    writes a pre-filled file under `data/processed/` (gitignored); complete it as its `_comment` says. Ids + gold only, no note text.
+
+## 2026-11-21 — Sebastian — PR-only workflow (D18)
+- **What:** From now on every change goes through a pull request reviewed and approved by a teammate;
+  no direct pushes to `main`.
+- **Files:** `CLAUDE.md` (agent note), `PLAN.md` (working agreements), `SPEC.md` (D18), `WORKLOG.md`
+- **For others:** work on `<name>/<topic>` branches; open a PR with what/why/testing/what to check; review each
+  other's PRs. Your agents read this rule in CLAUDE.md.
 
 ## 2026-11-21 — Swaroop — n2c2 not approved (D16); merged Celine's CASI loader
 - **What:** Recorded D16: no fine-tuning, BERT or n2c2 runs. Merged `casi-loader` and `main`; took Sebastian's `schema.py`/`test_schema.py` over Celine's draft on conflict. Removed a duplicate `pandas` line in `environment.yml`.

@@ -1,6 +1,7 @@
 """Rule-based baseline (SPEC.md §7): medSpaCy drug detection + regex attributes + ConText-style status.
 
-Same interface as every other system: `extract(text, config) -> RuleResult`. No network, no model.
+Implements the shared `Extractor` interface (`backends/base.py`): `RulesExtractor.extract(text, config) -> ExtractResult`.
+No network, no model. The drug lexicon is a generated file (`backends/lexicon.py`, D21), never part of the repo.
 Rules are developed on the CASI dev split only (medext.data.dev.dev_pool) and frozen before any test scoring.
 Values are returned as written in the note; normalization happens only in eval/normalize.py.
 """
@@ -10,32 +11,24 @@ from __future__ import annotations
 import os
 import re
 import time
-from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import spacy
 from loguru import logger
 from medspacy.context import ConTextRule
 from medspacy.target_matcher import TargetRule
 
+from medext.backends.base import ExtractConfig, ExtractResult
+from medext.backends.lexicon import DEFAULT_LEXICON, NAME_SUFFIXES, file_sha256, read_names
 from medext.eval.normalize import normalize_drug
 from medext.schema import ExtractionOutput, Medication
 
 logger.disable("PyRuSH")  # PyRuSH logs every token at DEBUG
 
 RULES_VERSION = "rules-v1"
-DEFAULT_LEXICON = Path(__file__).parent / "resources" / "drug_lexicon.txt"
-
-
-@dataclass
-class RuleResult:
-    """What a backend returns for one note (SPEC §4): parsed output, raw output, timing."""
-
-    output: ExtractionOutput
-    raw: str
-    latency_s: float
-    meta: dict = field(default_factory=dict)
+LEXICON_ENV = "MEDEXT_DRUG_LEXICON"
 
 
 # --- Attribute patterns -----------------------------------------------------------------------
@@ -93,11 +86,23 @@ _NEITHER_CUES = [
 ]
 
 
+class LexiconNotFound(FileNotFoundError):
+    """The generated drug lexicon is missing (it is built from downloaded data, not shipped with the repo)."""
+
+
+def lexicon_path() -> Path:
+    return Path(os.environ.get(LEXICON_ENV, DEFAULT_LEXICON))
+
+
 @lru_cache(maxsize=1)
 def _lexicon() -> tuple[str, ...]:
-    path = Path(os.environ.get("MEDEXT_DRUG_LEXICON", DEFAULT_LEXICON))
-    lines = (ln.strip() for ln in path.read_text(encoding="utf-8").splitlines())
-    return tuple(ln for ln in lines if ln and not ln.startswith("#"))
+    path = lexicon_path()
+    if not path.exists():
+        raise LexiconNotFound(
+            f"drug lexicon not found at {path}. Build it with `python scripts/build_rules_lexicon.py` "
+            f"(needs the openFDA NDC download, see data/DATA.md) or point ${LEXICON_ENV} at a lexicon file."
+        )
+    return read_names(path)
 
 
 @lru_cache(maxsize=1)
@@ -161,8 +166,6 @@ def _status(ent) -> str:
     return "active"
 
 
-# Release-form / formulation suffixes that CASI keeps inside the drug name ("OxyContin IR", "Bactrim SS").
-_NAME_SUFFIXES = frozenset({"IR", "ER", "XR", "SR", "CR", "XL", "SS", "DS", "PM", "LA", "DR", "CD"})
 # "This was discontinued." refers to the last drug of the previous sentence.
 _STOP_SENTENCE = re.compile(
     r"^\W*(?:this|it|that|they|these)\b[^.]{0,20}\b(?:discontinued|stopped|held|d/c'?d)\b", re.I
@@ -172,7 +175,7 @@ _STOP_SENTENCE = re.compile(
 def _extend_name(doc, ent) -> tuple[int, int]:
     """Character span of the drug mention, extended by an adjacent suffix token such as 'IR' or 'SS'."""
     nxt = doc[ent.end] if ent.end < len(doc) else None
-    if nxt is not None and nxt.text in _NAME_SUFFIXES and nxt.idx == ent.end_char + 1:
+    if nxt is not None and nxt.text in NAME_SUFFIXES and nxt.idx == ent.end_char + 1:
         return ent.start_char, nxt.idx + len(nxt.text)
     return ent.start_char, ent.end_char
 
@@ -214,14 +217,25 @@ def extract_medications(text: str) -> list[Medication]:
     return [Medication(**m) for m in merged.values()]
 
 
-def extract(text: str, config: dict | None = None) -> RuleResult:
-    """Run the rule baseline on one note. `config` is accepted for interface parity and unused."""
-    t0 = time.perf_counter()
-    meds = extract_medications(text)
-    output = ExtractionOutput(medications=meds)
-    return RuleResult(
-        output=output,
-        raw=output.model_dump_json(),
-        latency_s=time.perf_counter() - t0,
-        meta={"system": "rules", "prompt_version": RULES_VERSION},
-    )
+class RulesExtractor:
+    """The rule-based baseline as a system: same `Extractor` interface as the prompted LLM extractors."""
+
+    def describe(self) -> dict[str, Any]:
+        path = lexicon_path()
+        _lexicon()  # fail early, with the build instructions, if the lexicon is missing
+        return {
+            "system": "rules",
+            "model": None,
+            "quantization": None,
+            "prompt_version": RULES_VERSION,  # rules version; the lexicon hash below changes the run fingerprint
+            "prompt_hash": file_sha256(path),
+            "lexicon_path": path.name,
+            "prompting": None,
+            "stage": None,
+        }
+
+    def extract(self, text: str, config: ExtractConfig | None = None) -> ExtractResult:
+        """`config` is accepted for interface parity and unused (no model, no seed)."""
+        t0 = time.perf_counter()
+        output = ExtractionOutput(medications=extract_medications(text))
+        return ExtractResult(output=output, raw=output.model_dump_json(), latency_s=time.perf_counter() - t0)

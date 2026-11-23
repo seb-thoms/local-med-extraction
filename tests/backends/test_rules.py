@@ -3,19 +3,66 @@
 import pytest
 
 from medext.backends import rules
+from medext.backends.base import ExtractConfig
 from medext.schema import ExtractionOutput
+
+# A tiny hand-made lexicon for these tests; the real one is generated from FDA data (backends/lexicon.py).
+TEST_LEXICON = """# test lexicon
+metformin
+lisinopril
+furosemide
+heparin
+aspirin
+warfarin
+acetaminophen
+diphenhydramine
+morphine
+percocet
+oxycontin
+bactrim
+dapsone
+atovaquone
+vancomycin
+ceftriaxone
+penicillin
+lasix
+"""
+
+
+@pytest.fixture(autouse=True)
+def lexicon(tmp_path, monkeypatch):
+    path = tmp_path / "lexicon.txt"
+    path.write_text(TEST_LEXICON, encoding="utf-8")
+    monkeypatch.setenv(rules.LEXICON_ENV, str(path))
+    rules._lexicon.cache_clear()
+    rules._nlp.cache_clear()
+    yield path
+    monkeypatch.undo()
+    rules._lexicon.cache_clear()
+    rules._nlp.cache_clear()
 
 
 def meds(text: str) -> dict[str, dict]:
     return {m.drug: m.model_dump() for m in rules.extract_medications(text)}
 
 
-def test_extract_returns_valid_output_with_timing_and_meta():
-    res = rules.extract("Start metformin 500 mg p.o. b.i.d.")
+def test_extractor_returns_valid_result_and_describes_itself(lexicon):
+    ex = rules.RulesExtractor()
+    res = ex.extract("Start metformin 500 mg p.o. b.i.d.", ExtractConfig())
+    assert res.valid and res.error is None and res.latency_s >= 0
     assert isinstance(res.output, ExtractionOutput)
     assert ExtractionOutput.model_validate_json(res.raw) == res.output
-    assert res.latency_s >= 0
-    assert res.meta["prompt_version"] == rules.RULES_VERSION
+    info = ex.describe()
+    assert info["system"] == "rules" and info["prompt_version"] == rules.RULES_VERSION
+    assert len(info["prompt_hash"]) == 64 and info["lexicon_path"] == lexicon.name
+
+
+def test_missing_lexicon_fails_with_build_instructions(monkeypatch, tmp_path):
+    monkeypatch.setenv(rules.LEXICON_ENV, str(tmp_path / "nope.txt"))
+    rules._lexicon.cache_clear()
+    rules._nlp.cache_clear()
+    with pytest.raises(rules.LexiconNotFound, match="build_rules_lexicon"):
+        rules.RulesExtractor().describe()
 
 
 def test_no_drugs_gives_empty_list():
@@ -93,17 +140,3 @@ def test_repeated_mentions_are_merged_and_discontinued_wins():
 def test_values_are_written_as_in_the_note():
     out = meds("Lasix 40 MG PO BID")
     assert out["Lasix"]["dose"] == ["40 MG"] and out["Lasix"]["route"] == ["PO"] and out["Lasix"]["frequency"] == ["BID"]
-
-
-def test_custom_lexicon_via_env(tmp_path, monkeypatch):
-    lex = tmp_path / "lex.txt"
-    lex.write_text("# comment\nfoobarin\n", encoding="utf-8")
-    monkeypatch.setenv("MEDEXT_DRUG_LEXICON", str(lex))
-    rules._lexicon.cache_clear()
-    rules._nlp.cache_clear()
-    try:
-        assert list(meds("Give foobarin 5 mg daily. Also lisinopril.")) == ["foobarin"]
-    finally:
-        monkeypatch.undo()
-        rules._lexicon.cache_clear()
-        rules._nlp.cache_clear()

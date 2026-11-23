@@ -10,6 +10,10 @@ add a short entry at the top of `WORKLOG.md` in the same commit**, using its tem
 Read `SPEC.md` (technical spec) and `PLAN.md` (owners and dates) before implementing anything. Settled decisions are in `SPEC.md` §14 — treat them as
 fixed and don't change them without a team decision; open questions are in `SPEC.md` §13 — ask, don't guess.
 When a new decision is made, record it in `SPEC.md` §14 and update every md file it affects.
+**Git workflow (D18): never commit or push directly to `main`.** Pull `main`, create a branch `<name>/<topic>`,
+commit there (code + tests + `WORKLOG.md` entry together), push it, and open a pull request with a short description
+(what, why, how it was tested, what the reviewer should check). At least one teammate reviews and approves before
+it is merged; don't merge your own PR without that approval. Keep PRs small and focused on one topic.
 **Whenever you add or upgrade a Python package, add it to `environment.yml` (pinned with `==`) in the same commit**
 — never install anything that isn't in that file (see "Environment" below).
 
@@ -215,6 +219,12 @@ Rules:
 - `medext.eval.scorer` exists (Nov 21): `score_dataset(examples, predictions, mode)` with `predictions` =
   `{example_id: ExtractionOutput or None (invalid)}`; mode `"exact"` or `"relaxed"`. One dataset per call.
   `medext.eval.stats`: `bootstrap_ci` and `paired_bootstrap` on the returned `DatasetScore`.
+- `medext.backends` exists (Nov 22): `base.py` (`LLMBackend`, `Extractor`, `ExtractResult`, `ExtractConfig`), `local.py` (`OllamaBackend`),
+  `cloud.py` (`ClaudeBackend`, dataset allowlist). `medext.prompts` exists: versioned templates in `prompts/v1/`, `load_prompt_set()`,
+  `load_fewshot()` (dev pool only; needs `prompts/fewshot_gold.json`, SPEC §13).
+- `medext.pipeline` exists (Nov 22): `chunk`, `parse`, `merge`, `ground`, `extract` (`PromptedExtractor`), `run` (`run_dataset`,
+  `load_predictions`), `config`/`factory`. It never loads datasets; `scripts/run_experiment.py <configs/eN.toml>` does that and
+  writes `runs/<run_id>/` (resumable). `scripts/smoke_test.py` checks a model end to end. Policies: SPEC D20.
 
 ---
 

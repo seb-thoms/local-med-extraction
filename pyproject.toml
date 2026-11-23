@@ -19,5 +19,6 @@ where = ["src"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
+# Prompt templates and the few-shot gold file are read from the package directory at run time.
 [tool.setuptools.package-data]
-medext = ["backends/resources/*.txt"]
+"medext.prompts" = ["v*/*.txt", "fewshot_gold.json"]

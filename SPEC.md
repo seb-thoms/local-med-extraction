@@ -213,6 +213,8 @@ Requirements:
    ungrounded values. Store both raw and grounded (ungrounded values removed) outputs.
 6. **Save:** per-example predictions plus run metadata (§9).
 
+Policies the steps above leave open (merge conflicts, invalid chunks, what grounding counts, two-stage prompts): D20.
+
 ---
 
 ## 7. Rule-based baseline
@@ -220,6 +222,26 @@ Requirements:
 - medSpaCy for drug detection; regex patterns for dose, route, and frequency; ConText-style rules for status.
 - Developed on CASI dev only. Rules are frozen before scoring on any test set.
 - Same output schema and interface as every other system.
+- **Drug lexicon (D21).** Drug names are matched against a generated lexicon file, built offline by
+  `scripts/build_rules_lexicon.py` (`backends/lexicon.py`) and never committed (it lives under `data/`):
+  1. **openFDA NDC directory** (download by hand, `data/fda_ndc/`): human *prescription* products only; names from
+     `brand_name_base`, `generic_name` and `active_ingredients`, with salt/form words removed (e.g. "Sulfate"),
+     names over 3 words, under 4 characters or containing digits/punctuation dropped, and a short stoplist of
+     ordinary words ("oral", "pain", ...). OTC products are excluded: they added false positives on dev.
+  2. **CASI dev supplement:** gold drug names from the usable dev snippets (`dev_pool()`) that the FDA names do
+     not cover (retired brands such as Timentin, abbreviations such as "6 MP"). Dev only (hard rule 4).
+  The lexicon file's SHA-256 is recorded in the run metadata (`prompt_hash`), so a lexicon change changes the run.
+- **Why not RxNorm or DrugBank.** RxNorm access was not granted in time, so we moved to a different source.
+  DrugBank's open vocabulary (`drugbank.csv`, `names.csv`) was evaluated and dropped: it has generic and chemical
+  names but almost no brand names (7 of 27 dev gold names found) and adds lab/physiologic compounds
+  ("creatinine", "hemoglobin") that cause false positives.
+- **Known limits (report these).** The NDC directory lists currently marketed US products, so retired brands are
+  missing, and OTC brands (Tylenol, Benadryl) are covered only if they occur in the dev gold. The stoplist is short
+  and hand-made. FDA-only coverage on dev was 9/14 (status) and 6/12 (attr) gold drugs; **dev scores with the
+  supplement are not evidence of quality** (the supplement is built from the dev gold) and must not be reported
+  as performance. Only CASI test, MTSamples and the perturbation set (scored once, after the freeze) count.
+- The lexicon (file hash, NDC data date `ndc_last_updated`, filter version `lex-v1`) is frozen together with the
+  rules before the first test scoring; any change after that needs a new rules version and a new run.
 
 ---
 
@@ -336,7 +358,8 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 - **Few-shot example gold:** no CASI dev snippet has gold for all five fields (status snippets lack
   dose/route/frequency; attr snippets lack status), but few-shot examples must show the full output schema.
   Proposal: Celine hand-completes the missing fields for the dev snippets used as few-shot examples, stored
-  separately from the released gold and used only as prompt examples (never scored).
+  separately from the released gold and used only as prompt examples (never scored). Status: the loader and a skeleton generator (`scripts/make_fewshot_skeleton.py`) exist;
+  few-shot runs wait only for the completed `src/medext/prompts/fewshot_gold.json`.
 
 Resolved decisions are listed in §14.
 
@@ -365,3 +388,6 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D14 | Nov 21 | No partial credit (no token-overlap mode); only exact and relaxed | Medical setting: a partly right dose or frequency is wrong |
 | D15 | Nov 21 | Scorer details: exact/relaxed modes apply to attribute values only (drug matching always normalized); duplicate predicted drugs grouped before matching; invalid output = empty prediction | Keeps drug matching consistent with D12; duplicates are not double-penalized; invalid outputs cost recall and show up in the valid-output rate |
 | D16 | Nov 21 | n2c2 access **not approved** at the Nov 20 gate: no fine-tuning (E6), no BERT baseline, no n2c2 test runs; fine-tuning becomes future work. Swaroop takes over the perturbation study analysis; Celine and Akash run grounding on/off ablations; Sebastian does profiling (PLAN.md Week 5) | No legitimate training data (never train on CASI, MTSamples or perturbation, §8). CASI test, MTSamples and the perturbation set remain the test sets; RQ4 is not answered |
+| D18 | Nov 21 | All changes go through pull requests: branch `<name>/<topic>`, PR into `main`, at least one teammate approves before merge; no direct pushes to `main` | Every teammate reviews and learns what others changed; catches problems (e.g. PR #1 review found the duplicate-drug gold issue) before they reach `main` |
+| D20 | Nov 22 | Pipeline policies, proposed by Akash (settled when a teammate approves the PR): (a) merge keeps the first occurrence's `status` and counts conflicts; (b) an example is valid only if all of its chunks are valid; (c) grounding = surface match of the lowercase-alphanumeric form on token borders of the note; the drug and each dose/route/frequency value count as one value each, an ungrounded drug removes its medication, `status` is not checked; (d) two-stage call 2 sees only the free-text answer, few-shot examples are shown to call 1 only; (e) the few-shot gold file holds ids and completed gold only, never note text | SPEC §6 leaves these open and runs must be comparable and reproducible. Each is visible per run (`status_conflicts`, per-chunk validity and raw output, raw and grounded outputs, ungrounded values listed), so their effect can be checked and changed without guessing |
+| D21 | Nov 22 | Rule-baseline lexicon = openFDA NDC prescription names + a CASI-dev-gold supplement for names FDA lacks; generated by script, never committed, hash recorded per run. RxNorm access was not granted in time; DrugBank open vocabulary evaluated and dropped | No licensed RxNorm access; DrugBank has almost no brand names and adds lab-compound false positives. Every name traces to FDA or CASI dev gold (no hand-written list). Cost: retired and OTC brand names are missed, so recall on test will be lower |
