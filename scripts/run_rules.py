@@ -17,8 +17,8 @@ from pathlib import Path
 
 from medext.backends.base import ExtractConfig
 from medext.backends.rules import RULES_VERSION, LexiconNotFound, RulesExtractor
+from medext.data.registry import load_examples  # raises LoaderUnavailable (a LookupError) for missing loaders
 from medext.pipeline.run import DEFAULT_RUNS_DIR, REPO_ROOT, RunMismatch, RunSettings, run_dataset
-from medext.schema import Example
 
 FREEZE_TAG = f"{RULES_VERSION}-frozen"
 DATASETS = ("casi_status", "casi_attr", "mtsamples", "perturbation")
@@ -37,19 +37,6 @@ def check_frozen() -> None:
         raise SystemExit(f"refusing to run on test: HEAD is not the commit tagged {FREEZE_TAG!r}")
     if _git("status", "--porcelain"):
         raise SystemExit("refusing to run on test: working tree is not clean")
-
-
-def load_examples(source: str, split: str) -> list[Example]:
-    if source in ("casi_status", "casi_attr"):
-        task = source.removeprefix("casi_")
-        if split == "dev":
-            from medext.data.dev import dev_pool
-
-            return dev_pool(task)  # dev only, quarantine excluded
-        from medext.data.casi import load_casi
-
-        return load_casi(task, "test")
-    raise LookupError(f"no loader for dataset {source!r} in this checkout yet")
 
 
 def main(argv: list[str] | None = None) -> int:

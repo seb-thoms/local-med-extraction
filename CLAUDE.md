@@ -188,6 +188,7 @@ local-med-extraction/
 │   ├── schema.py              # Pydantic models: the ONLY schema definition (SPEC §3). Everyone imports it.
 │   ├── data/                  # Celine — loaders → unified Example format, splits, quarantine, n2c2 mapping
 │   │   ├── casi.py
+│   │   ├── registry.py        # load_examples(source, split): the ONE dataset→examples map (runners + results tables)
 │   │   ├── mtsamples.py
 │   │   ├── n2c2.py            # path from env var; never prints note text
 │   │   └── perturbation.py
@@ -201,8 +202,11 @@ local-med-extraction/
 │   └── eval/                  # Sebastian — normalization table, matching, scorer, metrics, bootstrap, tables
 │       ├── normalize.py       # ALL normalization rules live here and nowhere else
 │       ├── scorer.py
-│       └── stats.py
+│       ├── stats.py
+│       ├── results.py         # runs/ → scores × {relaxed, exact} × {grounding off, on} + CIs + run metrics
+│       └── tables.py          # rows → Markdown / CSV / JSON (headline: relaxed, grounding off)
 ├── tests/                     # pytest; mirrors src/medext/ (tests/eval/test_scorer.py, ...)
+├── docs/                      # format docs; docs/results/ = final committed results tables (aggregates only, D22)
 ├── configs/                   # one config file per experiment (E1–E8, SPEC §11); runs are reproducible from these
 ├── scripts/                   # thin command-line entry points that call into src/medext (no logic here)
 ├── runs/                      # predictions + run metadata (SPEC §9) — gitignored, never committed
@@ -219,6 +223,9 @@ Rules:
 - `medext.eval.scorer` exists (Nov 21): `score_dataset(examples, predictions, mode)` with `predictions` =
   `{example_id: ExtractionOutput or None (invalid)}`; mode `"exact"` or `"relaxed"`. One dataset per call.
   `medext.eval.stats`: `bootstrap_ci` and `paired_bootstrap` on the returned `DatasetScore`.
+- **Results tables** (Nov 23): `python scripts/make_tables.py` scores every complete run in `runs/` and writes
+  `tables.md` / `results.csv` / `results.json` (default `runs/tables/`, gitignored). Final tables go to
+  `docs/results/<date>/` in a PR (D22). Get examples for a dataset only via `medext.data.registry.load_examples`.
 - `medext.backends` exists (Nov 22): `base.py` (`LLMBackend`, `Extractor`, `ExtractResult`, `ExtractConfig`), `local.py` (`OllamaBackend`),
   `cloud.py` (`ClaudeBackend`, dataset allowlist). `medext.prompts` exists: versioned templates in `prompts/v1/`, `load_prompt_set()`,
   `load_fewshot()` (dev pool only; needs `prompts/fewshot_gold.json`, SPEC §13).
