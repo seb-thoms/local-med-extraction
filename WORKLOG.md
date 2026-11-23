@@ -17,6 +17,34 @@ Template:
 
 ---
 
+## 2026-11-22 — Swaroop — Rule baseline FROZEN (rules-v1, lex-v1) and E3 run on CASI test
+- **What:** Rules `rules-v1` and lexicon `lex-v1` are frozen at git tag `rules-v1-frozen`; no change to either after this
+  (a change = new version, new tag, new runs). Lexicon sha256 `00185fed27628d95d19aa2c73d2e448cd2fe407bc6287a77d81e0b40791c65ee`
+  (openFDA NDC data dated 2026-11-20, 6,532 FDA names + 12 dev-supplement names). Nothing was tuned on test data.
+  E3 then run once on CASI test (`casi_status`, `casi_attr`); MTSamples and perturbation runs wait for their loaders.
+- **Files:** `scripts/run_rules.py` (runs E3 through `pipeline.run.run_dataset`; refuses the test split unless HEAD is the
+  tagged commit and the tree is clean), `tests/backends/test_rules.py`
+- **For others:**
+  - Sebastian: runs are `runs/E3__rules__na__na__<dataset>__test/`; load with `load_predictions(run_dir, grounded=False|True)` as for
+    every other system. `metadata.json` has `system="rules"`, `prompt_version="rules-v1"`, and the lexicon hash as `prompt_hash`.
+  - Anyone re-running E3 needs the generated lexicon (`data/DATA.md`) with the same sha256, or the numbers will differ.
+
+## 2026-11-22 — Swaroop — Rule baseline v1 + FDA-based lexicon (`backends/rules.py`, `backends/lexicon.py`)
+- **What:** medSpaCy drug matcher + regex dose/route/frequency + ConText-style status cues, implementing `Extractor`
+  (`RulesExtractor`, `ExtractResult`; invalid output is never produced). Drug lexicon is generated from the openFDA NDC
+  directory (prescription names) plus a CASI-dev-gold supplement (D21); there is no hand-written list in the repo.
+  RxNorm access was not granted in time; DrugBank's open vocabulary was evaluated and dropped (no brand names, lab-compound
+  false positives). **Not frozen, not scored on any test set.** Dev scores are meaningless by construction (the supplement
+  comes from dev gold); FDA-only coverage on dev was 9/14 (status) and 6/12 (attr) gold drugs.
+- **Files:** `src/medext/backends/{rules,lexicon}.py`, `scripts/build_rules_lexicon.py`, `tests/backends/test_{rules,lexicon}.py`,
+  `SPEC.md` (§7, D21), `data/DATA.md`
+- **For others:**
+  - To run the rules you need the lexicon: download the NDC JSON (`data/DATA.md`), then `python scripts/build_rules_lexicon.py`.
+    Without it `RulesExtractor` raises `LexiconNotFound` with these instructions. Tests use mini fixtures and need no data.
+  - Akash: `RulesExtractor().describe()` reports `system="rules"`, `prompt_version="rules-v1"` and the lexicon hash as
+    `prompt_hash`. A rules run (E3) still needs a config/factory entry in `pipeline/` (not added: your area); say if you want me to.
+  - `rules.py` imports `loguru` (installed with medSpaCy) only to silence PyRuSH debug logging.
+
 ## 2026-11-21 — Sebastian — Loader fixes after PR #1 review (D17); loader↔scorer integration test
 - **What:** CASI attr loader merges gold medications that share a normalized drug name in one snippet (D17;
   3 test snippets). Loader now uses `eval.normalize.normalize_drug` instead of its own copy. Leak-guard test
