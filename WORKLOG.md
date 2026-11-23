@@ -17,6 +17,18 @@ Template:
 
 ---
 
+## 2026-11-22 — Swaroop — Rule baseline FROZEN (rules-v1, lex-v1) and E3 run on CASI test
+- **What:** Rules `rules-v1` and lexicon `lex-v1` are frozen at git tag `rules-v1-frozen`; no change to either after this
+  (a change = new version, new tag, new runs). Lexicon sha256 `00185fed27628d95d19aa2c73d2e448cd2fe407bc6287a77d81e0b40791c65ee`
+  (openFDA NDC data dated 2026-11-20, 6,532 FDA names + 12 dev-supplement names). Nothing was tuned on test data.
+  E3 then run once on CASI test (`casi_status`, `casi_attr`); MTSamples and perturbation runs wait for their loaders.
+- **Files:** `scripts/run_rules.py` (runs E3 through `pipeline.run.run_dataset`; refuses the test split unless HEAD is the
+  tagged commit and the tree is clean), `tests/backends/test_rules.py`
+- **For others:**
+  - Sebastian: runs are `runs/E3__rules__na__na__<dataset>__test/`; load with `load_predictions(run_dir, grounded=False|True)` as for
+    every other system. `metadata.json` has `system="rules"`, `prompt_version="rules-v1"`, and the lexicon hash as `prompt_hash`.
+  - Anyone re-running E3 needs the generated lexicon (`data/DATA.md`) with the same sha256, or the numbers will differ.
+
 ## 2026-11-22 — Swaroop — Rule baseline v1 + FDA-based lexicon (`backends/rules.py`, `backends/lexicon.py`)
 - **What:** medSpaCy drug matcher + regex dose/route/frequency + ConText-style status cues, implementing `Extractor`
   (`RulesExtractor`, `ExtractResult`; invalid output is never produced). Drug lexicon is generated from the openFDA NDC

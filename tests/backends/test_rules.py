@@ -140,3 +140,26 @@ def test_repeated_mentions_are_merged_and_discontinued_wins():
 def test_values_are_written_as_in_the_note():
     out = meds("Lasix 40 MG PO BID")
     assert out["Lasix"]["dose"] == ["40 MG"] and out["Lasix"]["route"] == ["PO"] and out["Lasix"]["frequency"] == ["BID"]
+
+
+def test_rules_run_through_the_pipeline_runner(tmp_path):
+    from medext.pipeline.run import RunSettings, load_metadata, load_predictions, run_dataset
+    from medext.schema import Example
+
+    examples = [
+        Example.model_validate({
+            "id": f"casi_attr_{i:04d}", "source": "casi_attr", "split": "dev", "text": text,
+            "gold_fields": ["drug", "dose", "route", "frequency"],
+            "gold": {"medications": [{"names": ["metformin"], "dose": ["500 mg"], "route": ["p.o."],
+                                      "frequency": ["b.i.d."]}]},
+        })
+        for i, text in enumerate(["Metformin 500 mg p.o. b.i.d.", "Nothing to report."])
+    ]
+    env = {"git_commit": "test", "git_dirty": False, "hardware": {}}
+    run_dir = run_dataset(examples, rules.RulesExtractor(), RunSettings(run_id="t", experiment="E3"),
+                          runs_dir=tmp_path, env=env, log=lambda _m: None)
+    meta = load_metadata(run_dir)
+    assert meta["system"] == "rules" and meta["summary"]["valid_output_rate"] == 1.0
+    preds = load_predictions(run_dir)
+    assert [m.drug for m in preds["casi_attr_0000"].medications] == ["Metformin"]
+    assert preds["casi_attr_0001"].medications == []
