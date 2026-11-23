@@ -1,7 +1,7 @@
-""".
+"""Development data access: CASI dev examples only, quarantine applied (SPEC.md §2.4).
 
-Code in prompts/, few-shot selection, and the rule baseline must import from this
-module, never from medext.data.casi directly. tests/data/test_dev.py enforces this..
+Code in prompts/, pipeline/, and backends/ (including the rule baseline) must import from this
+module, never from medext.data.casi directly. tests/data/test_dev.py enforces this.
 """
 import re
 
