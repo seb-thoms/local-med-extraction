@@ -1,6 +1,7 @@
 """CASI medication tasks.
 
-Implements SPEC.md section.
+Implements SPEC.md §2.3–2.4 (unified format, released split) and §3.4 (mapping to the gold schema).
+Format notes: docs/CASI_FORMAT.md.
 
 Raw files are read from $MEDEXT_CASI_DIR, or data/raw/casi/ in the repo by default (see data/DATA.md).
 """
@@ -12,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from medext.eval.normalize import normalize_drug
 from medext.schema import Example
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -42,19 +44,11 @@ def raw_dir() -> Path:
     return Path(os.environ.get("MEDEXT_CASI_DIR", REPO_ROOT / "data" / "raw" / "casi"))
 
 
-def name_key(name: str) -> str:
-    """Key for collapsing duplicate drug names within a snippet: lowercase, no
-    punctuation or whitespace (SPEC 10.1 step 1).
-    TODO: import the scorer's drug-name normalizer instead once eval/ has it, so the
-    rule lives in one place."""
-    return re.sub(r"[\W_]+", "", name.lower())
-
-
 def parse_status_row(row: dict) -> list[dict]:
     meds: dict[str, dict] = {}
     for status, column in STATUS_COLUMNS.items():
         for name in json.loads(row[column]):
-            key = name_key(name)
+            key = normalize_drug(name)  # the scorer's rule (SPEC 10.1, D12): one place
             if key in meds:
                 if meds[key]["status"] != status:
                     raise ValueError(
@@ -94,9 +88,43 @@ def parse_attr_row(row: dict) -> list[dict]:
             med["spans"].append({"start": start, "end": end,
                                  "field": "drug" if field == "names" else field, "text": span_text})
         meds.append(med)
+    meds = merge_same_name(meds)
     # one entry per medication, ordered by the first mention of its name in the text
     meds.sort(key=lambda med: min(s["start"] for s in med["spans"] if s["field"] == "drug"))
     return meds
+
+
+_LIST_FIELDS = ("dose", "route", "frequency", "duration", "reason")
+
+
+def merge_same_name(meds: list[dict]) -> list[dict]:
+    """Merge gold medications in one snippet that share a normalized drug name (SPEC 3.4, D17).
+
+    CASI sometimes labels one drug as two medications (e.g. Herceptin "weekly for 12 weeks" and
+    Herceptin "for a total of 1 year"). Systems output one entry per drug and the pipeline and scorer
+    merge by normalized name, so gold is merged the same way: names and spans are combined and every
+    list field is concatenated. Merging is transitive through shared aliases.
+    """
+    merged: list[dict] = []
+    for med in meds:
+        keys = {normalize_drug(n) for n in med["names"]}
+        hits = [m for m in merged if keys & {normalize_drug(n) for n in m["names"]}]
+        if not hits:
+            merged.append({**med, **{f: list(med[f]) for f in (*_LIST_FIELDS, "names", "spans")}})
+            continue
+        target = hits[0]
+        for other in [*hits[1:], med]:
+            for name in other["names"]:
+                if name not in target["names"]:
+                    target["names"].append(name)
+            for f in _LIST_FIELDS:
+                target[f].extend(other[f])
+            target["spans"].extend(other["spans"])
+            if other is not med:
+                merged.remove(other)
+    for m in merged:
+        m["spans"].sort(key=lambda s: (s["start"], s["end"]))
+    return merged
 
 
 def build_record(task: str, split: str, row: dict) -> dict:

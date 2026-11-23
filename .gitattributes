@@ -1,0 +1,3 @@
+# WORKLOG.md: everyone adds entries at the top, so parallel branches always "conflict" there.
+# union keeps both sides' lines; check the entry order after merging.
+WORKLOG.md merge=union

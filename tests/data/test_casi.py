@@ -29,6 +29,31 @@ def test_attr_multi_value_fields_stay_lists_in_text_order():
     assert parse_attr_row(row)[0]["dose"] == ["250 mg", "500 mg"]
 
 
+def test_attr_same_drug_in_two_groups_is_merged():
+    # CASI attr test 29 pattern: one drug labeled as two medications with different attributes.
+    row = {"index": 5, "snippet": "", "annotations": json.dumps([
+        [0, 9, "Medication0", "Herceptin"], [10, 16, "Frequency0", "weekly"],
+        [17, 29, "Duration0", "for 12 weeks"], [40, 49, "Medication1", "herceptin"],
+        [50, 70, "Duration1", "for a total of 1 year"], [80, 87, "Medication2", "Taxol"]])}
+    meds = parse_attr_row(row)
+    assert [m["names"] for m in meds] == [["Herceptin", "herceptin"], ["Taxol"]]
+    assert meds[0]["frequency"] == ["weekly"]
+    assert meds[0]["duration"] == ["for 12 weeks", "for a total of 1 year"]
+    assert [s["start"] for s in meds[0]["spans"]] == [0, 10, 17, 40, 50]
+
+
+def test_attr_merge_is_transitive_through_aliases():
+    # Zofran pattern: {Ondansetron, Zofran} and {Zofran} -> one medication; a third group joins via an alias.
+    row = {"index": 6, "snippet": "", "annotations": json.dumps([
+        [0, 11, "Medication0", "Ondansetron"], [12, 16, "Route0", "p.o."],
+        [20, 26, "Medication1", "Zofran"], [27, 29, "Route1", "IV"],
+        [30, 36, "Medication0", "Zofran"], [40, 51, "Medication2", "ondansetron"]])}
+    meds = parse_attr_row(row)
+    assert len(meds) == 1
+    assert meds[0]["names"] == ["Ondansetron", "Zofran", "ondansetron"]
+    assert meds[0]["route"] == ["p.o.", "IV"]
+
+
 def test_attr_unknown_label_fails_loudly():
     row = {"index": 2, "snippet": "", "annotations": json.dumps([[0, 3, "Form0", "tab"]])}
     with pytest.raises(ValueError, match="unknown span label"):

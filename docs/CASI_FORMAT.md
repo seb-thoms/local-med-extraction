@@ -10,7 +10,7 @@ are out of scope.
 ## Files
 
 | File | Rows | Columns |
-
+|---|---|---|
 | `medication_status_dev.csv` | 5 | index, snippet, active_medications, discontinued_medications, neither_medications |
 | `medication_status_test.csv` | 100 | same |
 | `medication_attr_dev.csv` | 5 | index, snippet, annotations |
@@ -77,54 +77,57 @@ and `frequency`.
 
 ## Conversion to our schema
 
-Implemented in `casi_loader.py`.
+Implemented in `src/medext/data/casi.py`; produces `Example` objects from `medext.schema`
+(gold format: SPEC.md §3.2, mapping: §3.4).
 
-| CASI | Our schema |
+| CASI | Gold field |
 |---|---|
 | `snippet` | `text` |
-| status column a drug appears in | `status` (`active` / `discontinued` / `neither`) |
-| `Medication<k>` (first mention in the text) | `drug` |
-| all `Medication<k>` mentions | `drug_aliases` (record-level, for matching) |
-| `Dosage<k>` | `dose` |
-| `Route<k>` | `route` |
-| `Frequency<k>` | `frequency` |
-| `Duration<k>`, `Reason<k>` | not used |
-| span offsets | `spans` (record-level, for the grounding check) |
+| status column a drug appears in | `status` (`active` / `discontinued` / `neither`); `null` in the attribute task |
+| all `Medication<k>` mentions | `names` (aliases, in text order) |
+| `Dosage<k>` | `dose` (list) |
+| `Route<k>` | `route` (list) |
+| `Frequency<k>` | `frequency` (list) |
+| `Duration<k>`, `Reason<k>` | `duration`, `reason` (lists; kept for error analysis, never scored) |
+| span offsets | `spans` (`Span` objects; the name field is `"drug"`) |
 
-When a field has several spans for one drug, they are joined with `"; "`, ordered by
-position in the text.
+- Several spans of one type become several list items, in text order. `[]` means no label.
+- **Same drug twice in one snippet:** status-task names that normalize to the same drug
+  ("Vancomycin", "vancomycin") are one medication. In the attribute task, groups whose names
+  share a normalized drug name are merged into one medication, with their lists concatenated
+  (D17). This affects 3 test snippets: `casi_attr_0029` (Herceptin), `casi_attr_0032`
+  (gentamicin), and `casi_attr_0083` (Ondansetron/Zofran).
 
 ## Label counts after loading
 
-From `python casi_loader.py`, with `casi_attr_0004` excluded:
+From `python -m medext.data.casi` (all snippets, quarantined one included):
 
-**Status task** (105 snippets: 5 dev, 100 test): 354 medications, of which 201 active,
-119 discontinued, and 34 neither.
+**Status task** (5 dev, 100 test): 350 medications after collapsing 4 case duplicates —
+200 active, 116 discontinued, 34 neither.
 
-**Attribute task** (104 snippets: 4 dev, 100 test): 290 distinct medications, with
-dose filled for 140, frequency for 140, and route for 93. About half of medications have
-no dose or frequency in the text, so a correct system must often output `null`.
+**Attribute task** (5 dev, 100 test): 289 medications (14 dev, 275 test). In test, dose is
+filled for 128, frequency for 132, and route for 83. Many medications have no dose, route,
+or frequency in the text, so a correct system must often output `[]`.
 
 Implications for evaluation:
 
 - "Neither" has only 34 examples, so its per-class scores will have wide confidence
   intervals. Report them, but don't draw strong conclusions from them alone.
-- Route has the fewest labels (93), so route F1 is the least precise of the attributes.
-- Scoring must reward correct `null`s and penalize invented values, since roughly half
-  of dose and frequency fields are empty in the gold labels.
+- Route has the fewest labels, so route F1 is the least precise of the attributes.
+- Correct empty lists cost nothing and invented values are false positives, so the scorer
+  rewards not inventing attributes.
 
 ## Splits and quarantine
 
 - We use the released split: 5 dev and 100 test snippets per task.
-- `casi_attr_0004` (the last attribute dev example) is excluded from all splits; see
-  SPEC.md §2.4. The attribute dev set therefore has 4 examples.
-- With so little dev data, all dev examples go to few-shot prompts and prompt
+- `casi_attr_0004` is quarantined: it is still loaded by `load_casi` (for data checks) but
+  `medext.data.dev.dev_pool()` never returns it, because its text is also
+  `casi_status_0072` (status test); see SPEC.md §2.4. Usable dev: 5 status + 4 attribute.
+- With so little dev data, all usable dev examples go to few-shot prompts and prompt
   development. Nothing is ever tuned on test.
 
-## Open decisions for the team
+## Resolved decisions
 
-1. When a drug has several mentions, should the scorer accept any alias as a match?
-   The loader stores aliases so this is possible.
-2. Should `duration` and `reason` be added to the schema, given CASI labels them?
-3. CLAUDE.md says the CASI split is ~25 dev / ~80 test. It should be updated to the
-   released 5 / 100.
+The questions this doc originally raised are settled in SPEC.md §14: aliases count as matches
+(D4); `duration` and `reason` stay out of system output (D3); the released 5/100 split is used
+(D7); same-name gold medications in one snippet are merged (D17).
