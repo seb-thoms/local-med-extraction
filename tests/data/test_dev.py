@@ -36,8 +36,9 @@ def test_quarantine_is_exactly_the_known_leak():
 def test_development_code_does_not_import_test_loaders():
     """Prompt, few-shot, pipeline, and backend code (incl. backends/rules.py) may only reach data
     through medext.data.dev. Folder names follow CLAUDE.md "Repo layout"."""
+    forbidden = ("medext.data.casi", "load_casi", "medext.data.registry", "load_examples")
     for folder in ("prompts", "pipeline", "backends"):
         for path in (SRC / folder).rglob("*.py") if (SRC / folder).exists() else []:
             source = path.read_text()
-            assert "medext.data.casi" not in source and "load_casi" not in source, (
-                f"{path} imports test-capable loaders; use medext.data.dev.dev_pool()")
+            hits = [name for name in forbidden if name in source]
+            assert not hits, f"{path} uses test-capable loaders {hits}; use medext.data.dev.dev_pool()"

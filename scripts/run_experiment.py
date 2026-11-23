@@ -9,7 +9,8 @@ Safe to interrupt (Ctrl-C) and to re-run: finished examples are kept and skipped
 One failing run (model not pulled, server down) does not stop the others; the exit code is 1 if any run failed.
 Runs that cannot start yet are SKIPPED with a reason (dataset loader not available, few-shot gold file missing).
 
-Dataset loading lives here, not in src/medext/pipeline: nothing the prompts or pipeline import can reach test data.
+Dataset loading lives in medext.data.registry, not in src/medext/pipeline: nothing the prompts or pipeline import can
+reach test data.
 Dev runs use the dev pool, which excludes the quarantined casi_attr_0004 (SPEC §2.4).
 """
 
@@ -23,28 +24,11 @@ from pathlib import Path
 from medext.backends.base import BackendError
 from medext.backends.cloud import DatasetNotAllowed
 from medext.backends.local import HostNotAllowed
+from medext.data.registry import LoaderUnavailable, load_examples  # shared with run_rules.py and the results tables
 from medext.pipeline.config import ConfigError, load_config
 from medext.pipeline.factory import build_extractor, settings_for
 from medext.pipeline.run import DEFAULT_RUNS_DIR, RunMismatch, run_dataset
 from medext.prompts.fewshot import FewShotError, FewShotUnavailable, load_fewshot
-from medext.schema import Example
-
-
-class LoaderUnavailable(RuntimeError):
-    """No loader for this dataset exists in this checkout yet."""
-
-
-def load_examples(source: str, split: str) -> list[Example]:
-    if source in ("casi_status", "casi_attr"):
-        task = source.removeprefix("casi_")
-        if split == "dev":
-            from medext.data.dev import dev_pool
-
-            return dev_pool(task)  # dev only, quarantine excluded
-        from medext.data.casi import load_casi
-
-        return load_casi(task, "test")
-    raise LoaderUnavailable(f"no loader for dataset {source!r} in this checkout yet")
 
 
 def main(argv: list[str] | None = None) -> int:

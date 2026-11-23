@@ -17,6 +17,22 @@ Template:
 
 ---
 
+## 2026-11-23 — Sebastian — Results tables (`eval/results.py`, `eval/tables.py`, `scripts/make_tables.py`) (D22)
+- **What:** Scores every complete run in `runs/` × {relaxed, exact} × {grounding off, on}: per-field + micro F1 with
+  95% bootstrap CIs, valid-output rate, hallucination rate, s/note (model load excluded), status conflicts. Writes
+  Markdown (headline = relaxed, grounding off; one table per dataset), CSV, JSON with provenance. `--compare A B`
+  adds paired bootstrap rows. Dataset loading moved to `medext.data.registry.load_examples` (shared). 450 tests pass.
+- **Files:** `src/medext/eval/{results,tables}.py`, `src/medext/data/registry.py`, `scripts/make_tables.py`,
+  `scripts/{run_experiment,run_rules}.py` (import the shared loader), `docs/results/README.md`,
+  `tests/eval/test_results.py`, `tests/data/{test_registry,test_dev}.py`, `SPEC.md` (D22), `CLAUDE.md`
+- **For others:**
+  - Everyone: share finished run folders (`runs/<run_id>/`) with Sebastian outside Git (shared drive/zip; CASI is
+    public). Only full-dataset test runs are scored; `--limit` runs are listed as not included.
+  - Celine: add new loaders (MTSamples, perturbation, ...) to `data/registry.py`; runners and tables pick them up.
+  - Akash, Celine: one CASI gold value fails grounding: `casi_status_0019` gold "ARB" vs note "ARBs" (token borders),
+    so a perfect system loses 1 status drug with grounding on. Pinned in `tests/eval/test_results.py`.
+  - Prompt/pipeline/backend code must not import `medext.data.registry` (leak guard extended).
+
 ## 2026-11-22 — Swaroop — Rule baseline FROZEN (rules-v1, lex-v1) and E3 run on CASI test
 - **What:** Rules `rules-v1` and lexicon `lex-v1` are frozen at git tag `rules-v1-frozen`; no change to either after this
   (a change = new version, new tag, new runs). Lexicon sha256 `00185fed27628d95d19aa2c73d2e448cd2fe407bc6287a77d81e0b40791c65ee`
