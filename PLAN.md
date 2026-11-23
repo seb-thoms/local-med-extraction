@@ -108,7 +108,8 @@ Final proofread, check figures and references, clean up the repo, **submit Tue D
 ## Working agreements
 
 - **Weekly sync:** 30 minutes, same time each week; post blockers in the group chat as they come up
-- **Git:** one branch per person/feature; pull request into `main`; one teammate reviews before merging; pull `main` at the start of each session
+- **Git:** one branch per person/feature (`<name>/<topic>`); pull request into `main`; one teammate reviews and
+  approves before merging; **no direct pushes to `main`** (D18, from Nov 21); pull `main` at the start of each session
 - **Results:** every run logged with its metadata; only Sebastian's aggregate table is the source of truth
 - **Data:** nothing in Git; n2c2 stays outside the repo and never goes into Claude Code or any cloud tool
 - **Decisions:** settled ones are logged in `SPEC.md` §14; open ones are in `SPEC.md` §13 (currently: Claude model,

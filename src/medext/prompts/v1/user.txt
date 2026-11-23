@@ -1,0 +1,6 @@
+Clinical note:
+"""
+{{NOTE}}
+"""
+
+Extract the medications from this note.
