@@ -189,6 +189,7 @@ local-med-extraction/
 │   ├── data/                  # Celine — loaders → unified Example format, splits, quarantine, n2c2 mapping
 │   │   ├── casi.py
 │   │   ├── registry.py        # load_examples(source, split): the ONE dataset→examples map (runners + results tables)
+│   │   ├── mtsamples_select.py # which MTSamples notes we label + who labels them (rules + seed; D23)
 │   │   ├── mtsamples.py
 │   │   ├── n2c2.py            # path from env var; never prints note text
 │   │   └── perturbation.py

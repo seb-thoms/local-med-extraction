@@ -36,3 +36,21 @@ Notes on the download:
   before comparing numbers.
 - The FDA's own NDC directory zip (`ndctext.zip` on fda.gov) has the same product names in a different layout;
   the lexicon builder reads only the openFDA JSON.
+
+## MTSamples (out-of-distribution test; we label a sample)
+
+Public transcribed clinical notes, no medication labels. Download by hand from
+https://www.kaggle.com/datasets/tboyle10/medicaltranscriptions (Kaggle account needed; check the license and terms
+on the page) and put the CSV, unchanged, at `data/raw/MTSamples/mtsamples.csv`.
+
+- Our copy (Nov 24): `mtsamples.csv`, 17,007,236 bytes, 4,999 rows, sha256
+  `a92cb78569f460606661ee7da50c92305b60d0fac2be4b06c8d2de0f234612d4`. Compare the sha256 before reusing a selection.
+- Columns: row id (`Unnamed: 0`), `description`, `medical_specialty`, `sample_name`, `transcription`, `keywords`.
+  Many notes appear twice under different specialties (2,357 distinct notes).
+- Choosing and assigning the notes we label (test only, never dev):
+
+```bash
+python scripts/select_mtsamples.py   # writes data/processed/mtsamples/MTSamples_filtered.csv + annotation_sheet.csv
+```
+
+  Rules and seed: `src/medext/data/mtsamples_select.py`; labeling guide: `docs/MTSAMPLES_ANNOTATION.md`.
