@@ -17,6 +17,18 @@ Template:
 
 ---
 
+## 2026-11-25 — Sebastian — MTSamples loader (`data/mtsamples.py`), registered in `registry.py`
+- **What:** `load_mtsamples()` turns the committed `notes_to_label.csv` + `prelabels_combined.csv` into 96 test
+  `Example`s (505 medications, 1 note with none), all five gold fields; `drug` ` | ` → aliases, `NONE` → no
+  medications, same-name rows merged (D17); fails loudly on bad status, unknown/unlabeled notes, conflicting status.
+  Test only (no dev). Gold-as-prediction scores 1.0 exact + relaxed; 1 known ungrounded gold value
+  (`mtsamples_1981` "1% 20 mL"). Smoke run (Llama 3.2 3B, 2 notes) works end to end. 491 tests pass.
+- **Files:** `src/medext/data/{mtsamples,registry}.py`, `tests/data/{test_mtsamples,test_registry}.py`,
+  `tests/pipeline/test_pipeline_e2e.py` (uses `perturbation` as the dataset without a loader), `configs/e1_zero_shot.toml`
+  (comment), `docs/MTSAMPLES_ANNOTATION.md`, `CLAUDE.md`
+- **For others:** every runner now runs MTSamples automatically (`run_experiment.py`, `run_rules.py`); the cloud
+  allowlist already includes it. Report it separately as silver labels (D23). Only `perturbation` is still unloaded.
+
 ## 2026-11-25 — Sebastian — MTSamples: 96 notes with Gemini silver labels (D23 updated)
 - **What:** MTSamples labels are Gemini's, unreviewed and final (**silver**): 96 notes (positions 6–101), 506 rows,
   all five fields. Calibration and human review were dropped (time). `select_mtsamples.py` now assigns 4 × 24 and

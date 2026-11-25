@@ -10,9 +10,14 @@ needs_data = pytest.mark.skipif(not HAVE_DATA, reason="CASI files not downloaded
 
 def test_unknown_dataset_is_unavailable_and_a_lookup_error():
     with pytest.raises(LoaderUnavailable):
-        load_examples("mtsamples", "test")
+        load_examples("perturbation", "test")
     with pytest.raises(LookupError):  # scripts/run_rules.py catches LookupError
         load_examples("perturbation", "test")
+
+
+def test_mtsamples_is_registered():
+    exs = load_examples("mtsamples", "test")
+    assert {e.source for e in exs} == {"mtsamples"} and {e.split for e in exs} == {"test"}
 
 
 def test_bad_split():

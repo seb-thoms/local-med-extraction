@@ -1,7 +1,7 @@
 # E1 (SPEC §11): zero-shot, single-stage and two-stage, five small models + Llama 3.1 8B (reference).
 # Run all:           python scripts/run_experiment.py configs/e1_zero_shot.toml
 # One model only:    python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.1-8b
-# Datasets without a loader yet (mtsamples, perturbation) are skipped with a message until their loaders exist.
+# Datasets without a loader yet (perturbation) are skipped with a message until their loaders exist.
 # Ollama tags are the default (4-bit) builds; the quantization actually used is read from the server and recorded.
 
 [experiment]
