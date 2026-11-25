@@ -17,6 +17,34 @@ Template:
 
 ---
 
+## 2026-11-25 — Sebastian — MTSamples: 96 notes with Gemini silver labels (D23 updated)
+- **What:** MTSamples labels are Gemini's, unreviewed and final (**silver**): 96 notes (positions 6–101), 506 rows,
+  all five fields. Calibration and human review were dropped (time). `select_mtsamples.py` now assigns 4 × 24 and
+  writes 8-note upload files; `scripts/combine_gemini.py` merged Gemini's replies unchanged with checks (all notes
+  covered, 1 value not found in its note, 202 rows with Gemini `CHECK:` comments, kept as labels). Only two files
+  remain: `notes_to_label.csv` and `prelabels_combined.csv`, **committed to git** as the one exception to hard rule 3
+  (proposed D24; `.gitignore` un-ignores exactly these two paths). How they were made + prompt: `docs/MTSAMPLES_ANNOTATION.md`.
+- **Files:** `data/processed/mtsamples/{notes_to_label,prelabels_combined}.csv`, `src/medext/data/{mtsamples_select,mtsamples_prelabel}.py`,
+  `scripts/{select_mtsamples,combine_gemini}.py`, `tests/data/test_mtsamples_{select,prelabel}.py`,
+  `docs/MTSAMPLES_ANNOTATION.md`, `SPEC.md` (D23, D24, §2, §3), `data/DATA.md`, `CLAUDE.md` (rule 3, layout), `.gitignore`
+- **For others:**
+  - Everyone: no labeling to do. Report MTSamples separately from CASI as silver labels; never tune on it.
+  - Celine: MTSamples loader from the two files (spec at the end of `docs/MTSAMPLES_ANNOTATION.md`) + `registry.py`.
+
+## 2026-11-24 — Sebastian — MTSamples selection + labeling guide (proposed D23)
+- **What:** `scripts/select_mtsamples.py` picks the MTSamples notes we label by fixed rules + seed (4,999 rows →
+  2,357 distinct → 1,190 with a medication signal → 823 ≤4000 chars) and assigns them: 5 calibration notes for all
+  four annotators, then 30 each (125 distinct notes, 35 per person). Outputs (gitignored) in `data/processed/mtsamples/`:
+  `MTSamples_filtered.csv` and `annotation_sheet.csv` (template for the shared sheet). Labeling rules in
+  `docs/MTSAMPLES_ANNOTATION.md`. 21 tests.
+- **Files:** `src/medext/data/mtsamples_select.py`, `scripts/select_mtsamples.py`, `tests/data/test_mtsamples_select.py`,
+  `docs/MTSAMPLES_ANNOTATION.md`, `data/DATA.md` (MTSamples section, sha256), `SPEC.md` (D23), `CLAUDE.md`
+- **For others:**
+  - Everyone: read `docs/MTSAMPLES_ANNOTATION.md`; agree who is annotator_1–4; label the 5 calibration notes alone first.
+  - Celine: the MTSamples loader should read the finished sheet (`note_id`, `drug`, …, values split on ` | `) into
+    `Example`s (`source="mtsamples"`, all five gold fields) and be added to `data/registry.py`.
+  - Raw file: `data/raw/MTSamples/mtsamples.csv` (sha256 in `data/DATA.md`); same file → same selection.
+
 ## 2026-11-23 — Sebastian — Results tables (`eval/results.py`, `eval/tables.py`, `scripts/make_tables.py`) (D22)
 - **What:** Scores every complete run in `runs/` × {relaxed, exact} × {grounding off, on}: per-field + micro F1 with
   95% bootstrap CIs, valid-output rate, hallucination rate, s/note (model load excluded), status conflicts. Writes

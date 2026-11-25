@@ -1,6 +1,13 @@
 # Data (keep the DATA only)
 data/*
 !data/DATA.md
+# Exception D24: the two public MTSamples files (never any other data, never n2c2)
+!data/processed/
+data/processed/*
+!data/processed/mtsamples/
+data/processed/mtsamples/*
+!data/processed/mtsamples/notes_to_label.csv
+!data/processed/mtsamples/prelabels_combined.csv
 
 # Run outputs (predictions + metadata; never committed)
 runs/
