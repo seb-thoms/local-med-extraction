@@ -134,7 +134,7 @@ def write_casi(directory: Path):
 
 
 def config(tmp_path, host, *, models='["fake-model:1b"]', prompting='["zero_shot", "few_shot"]',
-           datasets='["casi_status", "casi_attr", "mtsamples"]', stages='["single_stage", "two_stage"]'):
+           datasets='["casi_status", "casi_attr", "perturbation"]', stages='["single_stage", "two_stage"]'):
     path = tmp_path / "cfg.toml"
     path.write_text(f"""
 [experiment]
@@ -177,9 +177,9 @@ def test_full_grid_run_skips_what_is_blocked_and_scores_cleanly(tmp_path, monkey
 
             assert code == 0, err
             # 1 model x 2 prompting x 2 stages x 3 datasets = 12 runs: 4 run. The other 8 are skipped:
-            # 4 are MTSamples (no loader yet) and 4 are few-shot on CASI (waiting for the gold file, SPEC §13).
+            # 4 are the perturbation set (no loader yet) and 4 are few-shot on CASI (waiting for the gold file, SPEC §13).
             assert "4 run(s) complete, 8 skipped, 0 failed" in out
-            assert out.count("no loader for dataset 'mtsamples'") == 4
+            assert out.count("no loader for dataset 'perturbation'") == 4
             assert out.count("few-shot examples need hand-completed gold") == 4
             assert sorted(p.name for p in runs.iterdir()) == sorted(
                 f"T__fake-model-1b__zero_shot__{stage}__{src}__test"

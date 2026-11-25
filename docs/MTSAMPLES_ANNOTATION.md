@@ -79,9 +79,9 @@ Rules:
 
 Rules 12–13 were given as answers to Gemini's questions during the run.
 
-## For the loader (Celine)
+## Loader
 
-`data/mtsamples.py` turns the two files into `Example`s: `source="mtsamples"`, `split="test"`, all five gold fields.
+`medext.data.mtsamples.load_mtsamples()` (also `registry.load_examples("mtsamples", "test")`) turns the two files into `Example`s: `source="mtsamples"`, `split="test"`, all five gold fields.
 Group `prelabels_combined.csv` rows by `note_id`; `drug` split on ` | ` → `names`; other fields split on ` | `; a
-`NONE` row → no medications. Then add it to `data/registry.py`. Prompts, few-shot examples and rules must never be
+`NONE` row → no medications. It fails loudly on any inconsistency. Prompts, few-shot examples and rules must never be
 tuned on these notes (hard rule 4).

@@ -192,7 +192,7 @@ local-med-extraction/
 │   │   ├── registry.py        # load_examples(source, split): the ONE dataset→examples map (runners + results tables)
 │   │   ├── mtsamples_select.py # which MTSamples notes we label + who labels them (rules + seed; D23)
 │   │   ├── mtsamples_prelabel.py # combine + check Gemini pre-labels into one review sheet (D23)
-│   │   ├── mtsamples.py
+│   │   ├── mtsamples.py       # committed notes + Gemini silver labels → Examples (test only; D23, D24)
 │   │   ├── n2c2.py            # path from env var; never prints note text
 │   │   └── perturbation.py
 │   ├── prompts/               # Akash — versioned prompt templates (text files) + few-shot selection (dev only)
@@ -229,6 +229,7 @@ Rules:
 - **Results tables** (Nov 23): `python scripts/make_tables.py` scores every complete run in `runs/` and writes
   `tables.md` / `results.csv` / `results.json` (default `runs/tables/`, gitignored). Final tables go to
   `docs/results/<date>/` in a PR (D22). Get examples for a dataset only via `medext.data.registry.load_examples`.
+- `medext.data.mtsamples` exists (Nov 25): `load_mtsamples()`, 96 test notes, registered as `mtsamples` (no dev split).
 - `medext.backends` exists (Nov 22): `base.py` (`LLMBackend`, `Extractor`, `ExtractResult`, `ExtractConfig`), `local.py` (`OllamaBackend`),
   `cloud.py` (`ClaudeBackend`, dataset allowlist). `medext.prompts` exists: versioned templates in `prompts/v1/`, `load_prompt_set()`,
   `load_fewshot()` (dev pool only; needs `prompts/fewshot_gold.json`, SPEC §13).

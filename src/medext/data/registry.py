@@ -32,4 +32,10 @@ def load_examples(source: str, split: str) -> list[Example]:
         from medext.data.casi import load_casi
 
         return load_casi(task, "test")
+    if source == "mtsamples":
+        from medext.data.mtsamples import load_mtsamples
+
+        if split == "dev":
+            raise LoaderUnavailable("mtsamples has no dev split (test only, SPEC §2.1)")
+        return load_mtsamples("test")
     raise LoaderUnavailable(f"no loader for dataset {source!r} in this checkout yet")
