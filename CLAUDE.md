@@ -47,7 +47,8 @@ first (dose vs. frequency, discontinued/negated medications), and whether light 
 2. **No network calls in the extraction pipeline.** It must run fully offline against a local model server.
    The only network code allowed is the cloud upper-bound baseline, which must refuse to run on anything
    other than CASI or MTSamples.
-3. **Never commit data** (raw, processed, or per-example predictions on restricted data).
+3. **Never commit data** (raw, processed, or per-example predictions on restricted data). Only exception (D24):
+   the two public MTSamples files `data/processed/mtsamples/{notes_to_label,prelabels_combined}.csv`.
 4. **Never tune on the test split.** Prompts, few-shot examples, and regex rules are developed on the dev split only.
 5. **Same test sets for every system**, scored with the same scorer.
 6. **Reproducibility:** fixed seeds, `temperature=0` for extraction, and log model, quantization, prompt version,
@@ -190,6 +191,7 @@ local-med-extraction/
 │   │   ├── casi.py
 │   │   ├── registry.py        # load_examples(source, split): the ONE dataset→examples map (runners + results tables)
 │   │   ├── mtsamples_select.py # which MTSamples notes we label + who labels them (rules + seed; D23)
+│   │   ├── mtsamples_prelabel.py # combine + check Gemini pre-labels into one review sheet (D23)
 │   │   ├── mtsamples.py
 │   │   ├── n2c2.py            # path from env var; never prints note text
 │   │   └── perturbation.py
@@ -211,7 +213,7 @@ local-med-extraction/
 ├── configs/                   # one config file per experiment (E1–E8, SPEC §11); runs are reproducible from these
 ├── scripts/                   # thin command-line entry points that call into src/medext (no logic here)
 ├── runs/                      # predictions + run metadata (SPEC §9) — gitignored, never committed
-└── data/                      # raw + processed data — gitignored except data/DATA.md
+└── data/                      # raw + processed data — gitignored except data/DATA.md + the 2 MTSamples CSVs (D24)
 ```
 
 Rules:

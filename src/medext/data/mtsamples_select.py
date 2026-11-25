@@ -36,7 +36,8 @@ SECTION_RE = re.compile(r"MEDICATIONS?\s*:|DISCHARGE MEDICATIONS|CURRENT MEDICAT
 MAX_CHARS = 4000
 SEED = 20261124
 N_CALIBRATION = 5
-N_PER_ANNOTATOR = 30
+N_PER_ANNOTATOR = 24  # 5 + 4 x 24 = 101 labeled notes
+GEMINI_BATCH_SIZE = 8  # 3 files per annotator; notes per file uploaded for pre-annotation (small batches: fewer skipped notes)
 ANNOTATORS = ("annotator_1", "annotator_2", "annotator_3", "annotator_4")
 CALIBRATION = "calibration"
 UNASSIGNED = "unassigned"
@@ -139,3 +140,23 @@ def annotation_sheet(sel: Selection, annotators: tuple[str, ...] = ANNOTATORS) -
             rows.append({"note_id": note_id(r["row_id"]), "annotator": name, "drug": "", "dose": "", "route": "",
                          "frequency": "", "status": "", "comment": ""})
     return pd.DataFrame(rows, columns=SHEET_COLUMNS)
+
+
+GEMINI_COLUMNS = ["note_id", "transcription"]
+
+
+def gemini_batches(sel: Selection, batch_size: int = GEMINI_BATCH_SIZE) -> dict[str, pd.DataFrame]:
+    """Upload files for pre-annotation of each annotator's own notes: {file stem: note_id + text only}.
+
+    Calibration notes are labeled by hand, independently, and never pre-annotated. They get their own file
+    (`calibration_check`), uploaded only after everyone's calibration labels are in, to measure how accurate the
+    pre-labels are. Own-note files follow assignment order, `batch_size` notes each (`annotator_1_batch01`, ...).
+    """
+    table = filtered_table(sel)
+    cal = table[table["assignment"] == CALIBRATION][GEMINI_COLUMNS].reset_index(drop=True)
+    out: dict[str, pd.DataFrame] = {"calibration_check": cal}
+    for name in ANNOTATORS:
+        notes = table[table["assignment"] == name][GEMINI_COLUMNS]
+        for i, start in enumerate(range(0, len(notes), batch_size), 1):
+            out[f"{name}_batch{i:02d}"] = notes.iloc[start:start + batch_size].reset_index(drop=True)
+    return out

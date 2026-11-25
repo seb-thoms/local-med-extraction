@@ -1,69 +1,87 @@
-# MTSamples: labeling guide
+# MTSamples: how the labels were made
 
-We label MTSamples notes by hand to get an out-of-distribution test set with all five fields (drug, dose, route,
-frequency, status). The notes to label are chosen by a script, not by hand (proposed D23):
+MTSamples gives us an out-of-distribution test set with all five fields (drug, dose, route, frequency, status).
+It has no medication labels of its own, so ours come from **Gemini, unreviewed** (D23): they are **silver labels**.
+A score on MTSamples measures agreement with Gemini, not correctness. Report it separately from CASI, never pooled,
+and say so in the paper.
 
-```bash
-python scripts/select_mtsamples.py   # data/processed/mtsamples/ (gitignored)
+## The two files
+
+In `data/processed/mtsamples/`, **committed to git** (D24, the only data in the repo):
+
+- **`notes_to_label.csv`**: the 96 notes (`note_id`, `position`, `assignment`, `medical_specialty`, `n_chars`,
+  `transcription`).
+- **`prelabels_combined.csv`**: Gemini's labels, one row per medication (506 rows, all 96 notes): `note_id`,
+  `annotator`, `drug`, `dose`, `route`, `frequency`, `status`, `comment`, `source_file`, `auto_check`. These are
+  the final labels. **Never edit them** (no partial fixes: changing some rows without reviewing all of them adds
+  its own bias).
+  - `drug`…`status` and `comment` are Gemini's. Several values in one cell are separated by ` | `. `NONE` means the
+    note has no medications (1 note).
+  - `annotator` and `source_file` only record which upload file the row came from (the notes were first split
+    into 4 × 24 for review, which was then dropped).
+  - `auto_check` lists problems our script found (1 row: a dose not copied exactly from the note).
+  - `comment` holds Gemini's own doubts (`CHECK: …`, 202 rows), mostly fluids/oxygen/anesthesia and class-only
+    mentions. They are kept as labels.
+
+## How they were made (Nov 24)
+
+1. **Selection** (`scripts/select_mtsamples.py`, rules + seed in `src/medext/data/mtsamples_select.py`): 4,999 rows →
+   4,966 non-empty → 2,357 distinct → 1,190 with a medication signal → 823 of at most 4,000 characters, shuffled
+   with seed 20261124. Positions 1–5 were planned as calibration notes; calibration was dropped and those 5 notes
+   are not used. Positions 6–101 (96 notes) were labeled.
+2. **Gemini** (web app, no temperature control, so not reproducible) labeled 12 files of 8 notes each, one file at
+   a time, with the prompt below.
+3. **Combine** (`scripts/combine_gemini.py`, `src/medext/data/mtsamples_prelabel.py`): replies merged unchanged and
+   checked (no unknown or moved note ids, no bad statuses, every note covered). The combined file was checked to
+   hold every raw reply row exactly; the intermediate files were then deleted.
+
+Gemini is not one of the evaluated systems. Known limitations for the paper: no human check, so the label error
+rate is unknown (some routes were inferred, e.g. "suggests IV"); labels may favor systems that behave like an LLM
+(likely helps the cloud model and hurts the rule baseline); fluids, anesthesia and drug classes are included as
+Gemini chose; ~40% of the notes are surgery notes; notes over 4,000 characters are not covered.
+
+## Gemini prompt (as used)
+
+```text
+You are helping annotate medications in clinical notes for a research test set. The attached CSV has two columns,
+note_id and transcription; each row is one note.
+
+For EVERY note in the file, list each distinct medication mentioned. Output ONLY a tab-separated table (no markdown,
+no code block, no explanations) with this header line:
+note_id	drug	dose	route	frequency	status	comment
+
+Rules:
+1. One row per distinct medication per note. Combine repeated mentions of the same drug into one row.
+2. drug: the name exactly as written. If the note gives two names for the same drug ("Zofran (ondansetron)"), put
+   both, separated by " | ".
+3. dose, route, frequency: copy exactly as written in the note, character for character. Do not expand
+   abbreviations (b.i.d. stays b.i.d.), convert units, or rewrite numbers. A dose can combine strength and count
+   ("300 mg 2 tablets"). Keep "p.r.n." / "as needed" in the frequency. Several different values for one drug:
+   separate them with " | ".
+4. Fill a value only if the note states it for that medication. Never infer or use typical values. Leave the cell
+   empty if it is not stated.
+5. status: "active" (taking, started, continued), "discontinued" (stopped, or temporarily on hold), "neither"
+   (allergies, considered or recommended only, not taking).
+6. Drug classes ("antibiotics", "pain medications"): include only if no specific drug of that class is named in the
+   note, with comment "CHECK: class only".
+7. IV fluids, electrolytes, oxygen, and anesthesia types (e.g. "general endotracheal anesthesia"): include them,
+   with comment "CHECK: fluid/electrolyte/oxygen/anesthesia". Local anesthetics such as lidocaine are drugs.
+8. Do not include procedures, devices, lab tests, or medication lists that are only referred to ("see list").
+9. A note with no medications: one row with drug NONE and the other cells empty.
+10. Use each note_id exactly as in the file; every note_id in the file must appear at least once. Do not copy the
+    note text into the output.
+11. If you are unsure about a row, still give it, and explain in comment starting with "CHECK:".
+12. Same drug with different statuses in one note: one row; status = the drug's status at the end of the note
+    (stopped then restarted → active), with comment "CHECK: status changed".
+13. Fluids or anesthesia with a stated amount: put the amount in dose exactly as written ("1 liter"), with the CHECK
+    comment.
 ```
 
-- `MTSamples_filtered.csv`: every eligible note in assignment order (`position`, `assignment`, note text).
-- `annotation_sheet.csv`: template for the shared sheet, one starter row per note and annotator.
+Rules 12–13 were given as answers to Gemini's questions during the run.
 
-## Who labels what
+## For the loader (Celine)
 
-| Assignment | Notes | Labeled by |
-|---|---|---|
-| `calibration` | positions 1–5 | **all four** annotators, first |
-| `annotator_1` … `annotator_4` | 30 each, positions 6–125 | one annotator each |
-
-Each person labels **35 notes** (5 calibration + 30 own); 125 distinct notes in total. Agree who is annotator_1–4
-before starting. Label **every** note on your list, in order: don't skip or swap notes you find hard. A note with no
-medications gets one row with drug `NONE` (it still tests whether systems invent medications).
-
-## Order of work
-
-1. **Calibration (all four):** everyone labels the 5 calibration notes alone, without discussing them.
-2. **Compare:** Sebastian scores each pair of annotators with our scorer (one as gold, one as prediction) and lists
-   disagreements. Meet, agree on each disagreement, and settle the open questions below. Update this guide.
-3. **Own notes:** each annotator labels their 30 notes, following the updated guide.
-4. **Final gold:** calibration notes get one agreed version; agreement (pairwise F1 on the independent calibration
-   labels) is reported in the paper.
-
-## The shared sheet
-
-Import `annotation_sheet.csv` into one shared sheet (MTSamples is public). **One row per medication:**
-
-| note_id | annotator | drug | dose | route | frequency | status | comment |
-|---|---|---|---|---|---|---|---|
-| mtsamples_4179 | annotator_1 | Lasix | 40 mg | p.o. | daily | active | |
-| mtsamples_4179 | annotator_1 | aspirin | 81 mg | | | active | |
-| mtsamples_1159 | annotator_1 | NONE | | | | | no medications |
-
-- Add a row for every further medication in a note (copy the `note_id` and your annotator name).
-- Several values in one cell: separate with ` | ` (e.g. dose `250 mg | 500 mg`). Leave a cell empty if not stated.
-- `comment` is for doubts; flag anything you're unsure of instead of guessing.
-
-## Rules (same as the prompts and CASI, so scores are comparable)
-
-1. **One row per distinct medication** in a note; combine repeated mentions.
-2. **drug:** the name exactly as written (spelling, capitalization). Don't change brand to generic or back.
-   If the same drug appears under two names in the note ("Zofran (ondansetron)"), put both in `drug`, separated by ` | `.
-3. **dose, route, frequency:** copy exactly as written. Don't expand abbreviations (b.i.d. stays b.i.d.), convert
-   units, or rewrite numbers. A dose can combine strength and count ("300 mg 2 tablets"). Keep p.r.n./as needed in
-   the frequency.
-4. Fill a value **only if the note states it for that medication.** Never infer.
-5. **status:** `active` (taking, started, continued), `discontinued` (stopped, or temporarily on hold), `neither`
-   (allergies, considered or recommended only, not taking).
-6. **Drug classes** ("antibiotics", "ACE inhibitors"): leave out when a specific drug of that class is named.
-7. **No AI tools** while labeling (Claude is one of the evaluated systems; AI help would bias the gold labels).
-
-## Open questions: settle at calibration
-
-- Do **IV fluids** (normal saline, lactated Ringer's), **electrolytes** (potassium chloride), **oxygen**, and
-  **anesthesia** (general endotracheal anesthesia; but lidocaine 1% is a drug) count as medications? Many of the
-  notes are operative reports, so this matters.
-- **Discharge vs. home medications** listed twice with different doses: one row with both doses, or keep the
-  discharge list only?
-- Akash designs the prompts. If prompts are not frozen yet, he should label only the calibration notes, so that
-  reading test notes cannot shape the prompts (indirect tuning on test, hard rule 4).
+`data/mtsamples.py` turns the two files into `Example`s: `source="mtsamples"`, `split="test"`, all five gold fields.
+Group `prelabels_combined.csv` rows by `note_id`; `drug` split on ` | ` → `names`; other fields split on ` | `; a
+`NONE` row → no medications. Then add it to `data/registry.py`. Prompts, few-shot examples and rules must never be
+tuned on these notes (hard rule 4).

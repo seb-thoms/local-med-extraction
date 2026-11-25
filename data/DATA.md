@@ -37,7 +37,7 @@ Notes on the download:
 - The FDA's own NDC directory zip (`ndctext.zip` on fda.gov) has the same product names in a different layout;
   the lexicon builder reads only the openFDA JSON.
 
-## MTSamples (out-of-distribution test; we label a sample)
+## MTSamples (out-of-distribution test; 96 notes with Gemini silver labels, D23)
 
 Public transcribed clinical notes, no medication labels. Download by hand from
 https://www.kaggle.com/datasets/tboyle10/medicaltranscriptions (Kaggle account needed; check the license and terms
@@ -50,7 +50,12 @@ on the page) and put the CSV, unchanged, at `data/raw/MTSamples/mtsamples.csv`.
 - Choosing and assigning the notes we label (test only, never dev):
 
 ```bash
-python scripts/select_mtsamples.py   # writes data/processed/mtsamples/MTSamples_filtered.csv + annotation_sheet.csv
+python scripts/select_mtsamples.py   # writes data/processed/mtsamples/: MTSamples_filtered.csv, annotation_sheet.csv, gemini/
+python scripts/combine_gemini.py     # Gemini replies (gemini_raw/) -> prelabels_combined.csv + notes_to_label.csv
 ```
 
-  Rules and seed: `src/medext/data/mtsamples_select.py`; labeling guide: `docs/MTSAMPLES_ANNOTATION.md`.
+  Kept (Nov 25): only `notes_to_label.csv` (96 notes) and `prelabels_combined.csv` (Gemini's 506 rows, unedited,
+  final); the intermediate files and the 5 calibration notes were dropped.
+  **These two files are committed** (D24, the only data in git); everything else under `data/` stays gitignored.
+
+  Rules and seed: `src/medext/data/mtsamples_select.py`; how the labels were made: `docs/MTSAMPLES_ANNOTATION.md`.

@@ -83,6 +83,20 @@ def test_outputs():
     assert sheet["note_id"].nunique() == m.N_CALIBRATION + m.N_PER_ANNOTATOR * len(m.ANNOTATORS)
 
 
+def test_gemini_batches_cover_own_notes_only():
+    sel = m.build_selection(_eligible(200))
+    batches = m.gemini_batches(sel, batch_size=10)
+    filtered = m.filtered_table(sel)
+    for name in m.ANNOTATORS:
+        own = [b for stem, b in batches.items() if stem.startswith(name + "_batch")]
+        assert all(len(b) <= 10 and list(b.columns) == m.GEMINI_COLUMNS for b in own)
+        ids = [i for b in own for i in b["note_id"]]
+        assert ids == list(filtered.loc[filtered["assignment"] == name, "note_id"])  # all, in order
+    cal_ids = list(filtered.loc[filtered["assignment"] == m.CALIBRATION, "note_id"])
+    assert list(batches.pop("calibration_check")["note_id"]) == cal_ids  # separate file, uploaded last
+    assert not set(cal_ids) & {i for b in batches.values() for i in b["note_id"]}
+
+
 @pytest.mark.skipif(not m.RAW_CSV.exists(), reason="MTSamples not downloaded")
 def test_real_file_has_enough_eligible_notes():
     sel = m.build_selection(m.read_raw())

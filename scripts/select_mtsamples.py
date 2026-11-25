@@ -6,6 +6,8 @@
 Writes:
   MTSamples_filtered.csv     every eligible note, in assignment order (position, assignment, note text)
   annotation_sheet.csv       template for the shared sheet: one starter row per (note, annotator)
+  gemini/<annotator>_batchNN.csv   upload files for pre-annotation (note_id + text, own notes only)
+  gemini/calibration_check.csv     calibration notes, uploaded only after everyone labeled them by hand
 
 Refuses to overwrite existing outputs (the assignment is made once, like the CASI split) unless --force.
 Prints counts only, never note text.
@@ -20,7 +22,7 @@ from pathlib import Path
 
 from medext.data.mtsamples_select import (
     ANNOTATORS, CALIBRATION, MAX_CHARS, N_CALIBRATION, N_PER_ANNOTATOR, OUT_DIR, RAW_CSV, SEED,
-    annotation_sheet, build_selection, filtered_table, read_raw,
+    annotation_sheet, build_selection, filtered_table, gemini_batches, read_raw,
 )
 
 
@@ -47,6 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     filtered.to_csv(filtered_path, index=False)
     sheet = annotation_sheet(sel)
     sheet.to_csv(sheet_path, index=False)
+    batches = gemini_batches(sel)
+    gemini_dir = args.out / "gemini"
+    gemini_dir.mkdir(exist_ok=True)
+    for old in gemini_dir.glob("*.csv"):  # only reached on a first run or with --force
+        old.unlink()
+    for stem, notes in batches.items():
+        notes.to_csv(gemini_dir / f"{stem}.csv", index=False)
 
     print(f"raw: {args.raw}  sha256 {sha}")
     for step, n in sel.counts:
@@ -59,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"each annotator: {per} notes ({N_CALIBRATION} calibration + {N_PER_ANNOTATOR} own); "
           f"distinct labeled notes: {N_CALIBRATION + N_PER_ANNOTATOR * len(ANNOTATORS)}; max {MAX_CHARS} chars")
     print(f"wrote {filtered_path} ({len(filtered)} notes) and {sheet_path} ({len(sheet)} starter rows)")
+    print(f"wrote {len(batches)} Gemini upload files to {gemini_dir} "
+          f"({len(batches) - 1} own-note batches + calibration_check.csv)")
     return 0
 
 
