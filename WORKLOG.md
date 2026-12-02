@@ -17,6 +17,11 @@ Template:
 
 ---
 
+## 2026-12-02 — Celine — Few-shot gold completed (SPEC §13)
+- **What:** 3 CASI dev examples (casi_attr_0001, casi_status_0000, casi_status_0001), missing fields completed by hand; used only as prompt examples, never scored. Judgment call: fentanyl "patch" not treated as a route.
+- **Files:** src/medext/prompts/fewshot_gold.json, WORKLOG.md
+- **For others:** E2 (few-shot) can now run.
+
 ## 2026-11-25 — Sebastian — MTSamples loader (`data/mtsamples.py`), registered in `registry.py`
 - **What:** `load_mtsamples()` turns the committed `notes_to_label.csv` + `prelabels_combined.csv` into 96 test
   `Example`s (505 medications, 1 note with none), all five gold fields; `drug` ` | ` → aliases, `NONE` → no
