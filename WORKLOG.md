@@ -20,6 +20,22 @@ Template:
 ---
 
 <!-- New entries go here, newest first. -->
+## 2026-12-02 — Celine — E7 grounding breakdown (`eval/grounding_analysis.py`)
+- **What:** Sorts every ungrounded value into gold_quirk, reworded, near_miss, placeholder, wrong_field, schema_example, unsupported_route_frequency or unsupported_dose_drug, and counts grounded-but-wrong values borrowed from another drug in the note. On llama3.2-1b zero-shot test runs: ~3% of ungrounded values are correct rewordings; the largest groups are unstated routes/frequencies (36-42%) and, in two-stage runs, placeholders like "not stated" (76 -> 494). 7-15% are copied schema examples ("300 mg 2 tablets").
+- **Files:** src/medext/eval/grounding_analysis.py, scripts/grounding_analysis.py, tests/eval/test_grounding_analysis.py, WORKLOG.md
+- **For others:** run `python scripts/grounding_analysis.py` on the full runs/ for the paper's RQ5 numbers. Schema field descriptions leak example values into small-model answers (finding, not changed after freeze).
+
+## 2026-11-25 — Sebastian — MTSamples loader (`data/mtsamples.py`), registered in `registry.py`
+- **What:** `load_mtsamples()` turns the committed `notes_to_label.csv` + `prelabels_combined.csv` into 96 test
+  `Example`s (505 medications, 1 note with none), all five gold fields; `drug` ` | ` → aliases, `NONE` → no
+  medications, same-name rows merged (D17); fails loudly on bad status, unknown/unlabeled notes, conflicting status.
+  Test only (no dev). Gold-as-prediction scores 1.0 exact + relaxed; 1 known ungrounded gold value
+  (`mtsamples_1981` "1% 20 mL"). Smoke run (Llama 3.2 3B, 2 notes) works end to end. 491 tests pass.
+- **Files:** `src/medext/data/{mtsamples,registry}.py`, `tests/data/{test_mtsamples,test_registry}.py`,
+  `tests/pipeline/test_pipeline_e2e.py` (uses `perturbation` as the dataset without a loader), `configs/e1_zero_shot.toml`
+  (comment), `docs/MTSAMPLES_ANNOTATION.md`, `CLAUDE.md`
+- **For others:** every runner now runs MTSamples automatically (`run_experiment.py`, `run_rules.py`); the cloud
+  allowlist already includes it. Report it separately as silver labels (D23). Only `perturbation` is still unloaded.
 
 ## 2026-12-06 — Swaroop — E3 (rule baseline) run on all three test sets
 - **What:** E3 re-run on `main` (`b1eb40a`, clean) with the D30 lexicon (`5af42190…`): CASI status, CASI attr, MTSamples;
