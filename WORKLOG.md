@@ -17,6 +17,11 @@ Template:
 
 ---
 
+## 2026-12-02 — Celine — E7 grounding breakdown (`eval/grounding_analysis.py`)
+- **What:** Sorts every ungrounded value into gold_quirk, reworded, near_miss, placeholder, wrong_field, schema_example, unsupported_route_frequency or unsupported_dose_drug, and counts grounded-but-wrong values borrowed from another drug in the note. On llama3.2-1b zero-shot test runs: ~3% of ungrounded values are correct rewordings; the largest groups are unstated routes/frequencies (36-42%) and, in two-stage runs, placeholders like "not stated" (76 -> 494). 7-15% are copied schema examples ("300 mg 2 tablets").
+- **Files:** src/medext/eval/grounding_analysis.py, scripts/grounding_analysis.py, tests/eval/test_grounding_analysis.py, WORKLOG.md
+- **For others:** run `python scripts/grounding_analysis.py` on the full runs/ for the paper's RQ5 numbers. Schema field descriptions leak example values into small-model answers (finding, not changed after freeze).
+
 ## 2026-11-25 — Sebastian — MTSamples loader (`data/mtsamples.py`), registered in `registry.py`
 - **What:** `load_mtsamples()` turns the committed `notes_to_label.csv` + `prelabels_combined.csv` into 96 test
   `Example`s (505 medications, 1 note with none), all five gold fields; `drug` ` | ` → aliases, `NONE` → no
