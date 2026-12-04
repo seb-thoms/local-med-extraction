@@ -21,6 +21,13 @@ Template:
 - **What:** 3 CASI dev examples (casi_attr_0001, casi_status_0000, casi_status_0001), missing fields completed by hand; used only as prompt examples, never scored. Judgment call: fentanyl "patch" not treated as a route.
 - **Files:** src/medext/prompts/fewshot_gold.json, WORKLOG.md
 - **For others:** E2 (few-shot) can now run.
+## 2026-12-03 — Sebastian — How to share results (`docs/results/README.md`)
+- **What:** Workflow for sharing results: each person commits their own `make_tables.py` output to
+  `docs/results/<date>-<name>/` (PR + WORKLOG entry) and puts their `runs/<run_id>/` folders in the shared drive
+  (never Git); Sebastian builds the combined final table + paired comparisons in `docs/results/<date>/`, which the
+  report cites.
+- **Files:** `docs/results/README.md`
+- **For others:** after your runs, do both steps above; tell Sebastian when your run folders are in the drive.
 
 ## 2026-11-25 — Sebastian — MTSamples loader (`data/mtsamples.py`), registered in `registry.py`
 - **What:** `load_mtsamples()` turns the committed `notes_to_label.csv` + `prelabels_combined.csv` into 96 test
