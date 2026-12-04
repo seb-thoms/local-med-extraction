@@ -17,6 +17,10 @@ Template:
 
 ---
 
+## 2026-12-02 — Celine — Few-shot gold completed (SPEC §13)
+- **What:** 3 CASI dev examples (casi_attr_0001, casi_status_0000, casi_status_0001), missing fields completed by hand; used only as prompt examples, never scored. Judgment call: fentanyl "patch" not treated as a route.
+- **Files:** src/medext/prompts/fewshot_gold.json, WORKLOG.md
+- **For others:** E2 (few-shot) can now run.
 ## 2026-12-03 — Sebastian — How to share results (`docs/results/README.md`)
 - **What:** Workflow for sharing results: each person commits their own `make_tables.py` output to
   `docs/results/<date>-<name>/` (PR + WORKLOG entry) and puts their `runs/<run_id>/` folders in the shared drive

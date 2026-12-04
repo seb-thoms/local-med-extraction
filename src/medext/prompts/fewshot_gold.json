@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "examples": [
+    {
+      "id": "casi_attr_0001",
+      "medications": [
+        {"drug": "Cellcept", "dose": ["500 mg"], "route": ["p.o."], "frequency": ["q.i.d."], "status": "active"},
+        {"drug": "Nystatin", "dose": ["10 ml"], "route": ["p.o."], "frequency": ["q.i.d."], "status": "active"},
+        {"drug": "Neutra-Phos", "dose": ["1 packet"], "route": ["p.o."], "frequency": ["b.i.d."], "status": "active"},
+        {"drug": "Bactrim SS", "dose": ["1 tablet"], "route": ["p.o."], "frequency": ["q.d."], "status": "active"},
+        {"drug": "Valcyte", "dose": ["450 mg"], "route": ["p.o."], "frequency": ["q.o.d."], "status": "active"}
+      ]
+    },
+    {
+      "id": "casi_status_0000",
+      "medications": [
+        {"drug": "6 MP", "dose": [], "route": [], "frequency": ["daily"], "status": "active"},
+        {"drug": "Bactrim", "dose": [], "route": [], "frequency": [], "status": "active"},
+        {"drug": "dapsone", "dose": [], "route": [], "frequency": [], "status": "discontinued"}
+      ]
+    },
+    {
+      "id": "casi_status_0001",
+      "medications": [
+        {"drug": "fentanyl", "dose": ["75 micrograms"], "route": [], "frequency": [], "status": "active"},
+        {"drug": "OxyContin IR", "dose": [], "route": ["oral"], "frequency": ["as needed"], "status": "active"},
+        {"drug": "Gemzar", "dose": [], "route": [], "frequency": [], "status": "active"},
+        {"drug": "Percocet", "dose": [], "route": [], "frequency": [], "status": "discontinued"}
+      ]
+    }
+  ]
+}
