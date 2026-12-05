@@ -17,6 +17,11 @@ Template:
 
 ---
 
+## 2026-12-05 — Sebastian — E2 few-shot results, all 6 models at Q4_K_M
+- **What:** All 36 E2 runs (6 models × single/two-stage × CASI status, CASI attr, MTSamples), commit 840adcb, Apple Mac GPU (s/note not CPU-only). 4 invalid outputs in 3,552 notes. Headline (relaxed, grounding off): 8B best (CASI attr 0.866, MTSamples 0.771); Llama 3.2 3B close on CASI (0.836); single-stage ≥ two-stage in 15/18 cells.
+- **Files:** docs/results/2026-12-05-sebastian/ (tables.md, results.csv, results.json; aggregates only)
+- **For others:** working snapshot, not the final table. Run folders go to the shared drive. E1 zero-shot is being re-run at Q4_K_M for a like-for-like few-shot vs zero-shot comparison.
+
 ## 2026-12-04 — Sebastian — Pin Q4_K_M model tags for E1/E2 (D25)
 - **What:** E1 and E2 configs now use explicit Q4_K_M Ollama tags; default `llama3.2:1b` was Q8_0. Few-shot (E2) checked end to end (2-note smoke on 3B; prompt ~1.8k tokens, fits `num_ctx` 4096).
 - **Files:** configs/e1_zero_shot.toml, configs/e2_few_shot.toml, tests/pipeline/test_pipeline_config.py, README.md, SPEC.md (D25)
