@@ -51,7 +51,7 @@ first (dose vs. frequency, discontinued/negated medications), and whether light 
    the two public MTSamples files `data/processed/mtsamples/{notes_to_label,prelabels_combined}.csv`.
 4. **Never tune on the test split.** Prompts, few-shot examples, and regex rules are developed on the dev split only.
 5. **Same test sets for every system**, scored with the same scorer.
-6. **Reproducibility:** fixed seeds, `temperature=0` for extraction, and log model, quantization, prompt version,
+6. **Reproducibility:** fixed seeds, `temperature=0` for extraction (the Claude API cannot on every model: SPEC D26), and log model, quantization, prompt version,
    and git commit with every result.
 7. **Don't invent results or citations.** If something fails, report it.
 
@@ -231,7 +231,7 @@ Rules:
   `docs/results/<date>/` in a PR (D22). Get examples for a dataset only via `medext.data.registry.load_examples`.
 - `medext.data.mtsamples` exists (Nov 25): `load_mtsamples()`, 96 test notes, registered as `mtsamples` (no dev split).
 - `medext.backends` exists (Nov 22): `base.py` (`LLMBackend`, `Extractor`, `ExtractResult`, `ExtractConfig`), `local.py` (`OllamaBackend`),
-  `cloud.py` (`ClaudeBackend`, dataset allowlist). `medext.prompts` exists: versioned templates in `prompts/v1/`, `load_prompt_set()`,
+  `cloud.py` (`ClaudeBackend`, dataset allowlist). `openai_api.py` (`OpenAIBackend`, same allowlist, D28), `cache.py` (`CachedBackend`: cloud answers are saved and replayed, D27). `medext.prompts` exists: versioned templates in `prompts/v1/`, `load_prompt_set()`,
   `load_fewshot()` (dev pool only; needs `prompts/fewshot_gold.json`, SPEC §13).
 - `medext.pipeline` exists (Nov 22): `chunk`, `parse`, `merge`, `ground`, `extract` (`PromptedExtractor`), `run` (`run_dataset`,
   `load_predictions`), `config`/`factory`. It never loads datasets; `scripts/run_experiment.py <configs/eN.toml>` does that and

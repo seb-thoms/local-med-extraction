@@ -4,6 +4,7 @@
     python scripts/run_experiment.py configs/e1_zero_shot.toml --dry-run              # list the runs, do nothing
     python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.2-3b two_stage   # run ids containing ALL of these
     python scripts/run_experiment.py configs/e1_zero_shot.toml --split dev --limit 3  # quick check on dev data
+    python scripts/run_experiment.py configs/e5_claude.toml --models claude-opus-4-6 --limit 3  # Claude, 3 notes
 
 Safe to interrupt (Ctrl-C) and to re-run: finished examples are kept and skipped, finished runs are not repeated.
 One failing run (model not pulled, server down) does not stop the others; the exit code is 1 if any run failed.
@@ -35,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("config", type=Path)
     parser.add_argument("--only", nargs="+", default=[], metavar="TEXT", help="only runs whose id contains all of TEXT")
+    parser.add_argument("--models", nargs="+", metavar="MODEL", help="use these models instead of the config's list")
     parser.add_argument("--split", choices=["dev", "test"], help="override the config's split")
     parser.add_argument("--limit", type=int, help="first N examples only (saved under a separate run id)")
     parser.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS_DIR)
@@ -43,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        specs = load_config(args.config).expand()
+        specs = load_config(args.config).expand(args.models)
     except ConfigError as e:
         print(f"config error: {e}", file=sys.stderr)
         return 2
@@ -75,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
                     if spec.n_shots not in shots_cache:
                         shots_cache[spec.n_shots] = load_fewshot(spec.n_shots)
                     shots = shots_cache[spec.n_shots]
-                extractor = build_extractor(spec, shots=shots)
+                extractor = build_extractor(spec, shots=shots, cache_dir=args.runs_dir / "_cache")
                 run_dataset(examples, extractor, settings_for(spec, run_id), runs_dir=args.runs_dir, force=args.force)
                 done.append(run_id)
             except (LoaderUnavailable, FewShotUnavailable) as e:

@@ -1,7 +1,8 @@
 """Hard rule 2 as a test: no network code in the extraction pipeline.
 
-Only two modules may import network libraries: `backends/local.py` (urllib, localhost-only by host allowlist) and
-`backends/cloud.py` (the Anthropic SDK, dataset allowlist). Everything else under src/medext must stay offline.
+Only three modules may import network libraries: `backends/local.py` (urllib, localhost-only by host allowlist),
+`backends/cloud.py` (the Anthropic SDK) and `backends/openai_api.py` (urllib, api.openai.com); both cloud ones check the dataset
+allowlist first. Everything else under src/medext must stay offline.
 """
 
 import ast
@@ -9,7 +10,7 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "medext"
 NETWORK = ("urllib", "requests", "httpx", "http", "socket", "ssl", "ftplib", "smtplib", "aiohttp", "anthropic", "openai")
-ALLOWED = {"backends/local.py": {"urllib"}, "backends/cloud.py": {"anthropic"}}
+ALLOWED = {"backends/local.py": {"urllib"}, "backends/cloud.py": {"anthropic"}, "backends/openai_api.py": {"urllib"}}
 
 
 def _imports(path):
@@ -22,7 +23,7 @@ def _imports(path):
     return found
 
 
-def test_only_the_two_backends_import_network_libraries():
+def test_only_the_three_backends_import_network_libraries():
     for path in sorted(SRC.rglob("*.py")):
         relative = path.relative_to(SRC).as_posix()
         used = _imports(path) & set(NETWORK)

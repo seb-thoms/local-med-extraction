@@ -43,7 +43,7 @@ def test_defaults(tmp_path):
 
 
 @pytest.mark.parametrize("edit", [
-    ('kind = "ollama"', 'kind = "openai"'),
+    ('kind = "ollama"', 'kind = "gemini"'),
     ('prompting = ["zero_shot"]', 'prompting = ["many_shot"]'),
     ('datasets = ["casi_status", "casi_attr"]', 'datasets = ["n2c2"]'),                 # not approved (D16)
     ('datasets = ["casi_status", "casi_attr"]', 'datasets = ["casi"]'),
@@ -136,3 +136,123 @@ def test_few_shot_without_the_gold_file_is_unavailable_not_silently_zero_shot(tm
     spec = load_config(write(tmp_path, BASE.replace("zero_shot", "few_shot"))).expand()[0]
     with pytest.raises(FewShotUnavailable):
         build_extractor(spec, backend=_Backend())
+
+
+# --- Claude decoding settings and the --models override (D26) ------------------------------------------------
+
+CLAUDE = BASE.replace('kind = "ollama"', 'kind = "claude"').replace('models = ["m:1b", "m:3b"]', 'models = ["claude-opus-4-6"]')
+
+
+def test_claude_decoding_settings_reach_every_run_spec(tmp_path):
+    text = CLAUDE.replace('kind = "claude"', 'kind = "claude"\ntemperature = "omit"\nthinking = "disabled"\neffort = "low"')
+    specs = load_config(write(tmp_path, text)).expand()
+    assert {(s.cloud_temperature, s.cloud_thinking, s.cloud_effort) for s in specs} == {("omit", "disabled", "low")}
+
+
+def test_claude_defaults_are_automatic(tmp_path):
+    spec = load_config(write(tmp_path, CLAUDE)).expand()[0]
+    assert (spec.cloud_temperature, spec.cloud_thinking, spec.cloud_effort) == (None, "default", None)
+
+
+@pytest.mark.parametrize("line", ['temperature = "omit"', 'thinking = "disabled"', 'effort = "low"'])
+def test_claude_only_settings_are_rejected_for_local_backends(tmp_path, line):
+    with pytest.raises(ConfigError, match="only"):
+        load_config(write(tmp_path, BASE.replace('kind = "ollama"', f'kind = "ollama"\n{line}')))
+
+
+@pytest.mark.parametrize("line", ['temperature = "one"', 'thinking = "off"', 'effort = "extreme"'])
+def test_invalid_claude_settings_rejected(tmp_path, line):
+    with pytest.raises(ConfigError):
+        load_config(write(tmp_path, CLAUDE.replace('kind = "claude"', f'kind = "claude"\n{line}')))
+
+
+def test_models_override_replaces_the_config_list(tmp_path):
+    cfg = load_config(write(tmp_path, BASE))
+    specs = cfg.expand(["other:7b"])
+    assert {s.model for s in specs} == {"other:7b"} and len(specs) == 4
+    assert {s.model for s in cfg.expand()} == {"m:1b", "m:3b"}  # the config itself is unchanged
+
+
+def test_the_committed_claude_config_runs_once_a_model_is_given():
+    cfg = load_config(CONFIGS / "e5_claude.toml")
+    with pytest.raises(ConfigError, match="SPEC §13"):
+        cfg.expand()
+    specs = cfg.expand(["claude-opus-4-6"])
+    assert {s.backend for s in specs} == {"claude"} and {s.model for s in specs} == {"claude-opus-4-6"}
+    assert {s.source for s in specs} <= {"casi_status", "casi_attr", "mtsamples", "perturbation"}
+    assert all(s.max_tokens >= 4096 for s in specs)  # thinking tokens share max_tokens
+
+
+# --- response cache (credit guard) -------------------------------------------------------------------------------
+
+def test_cache_is_on_for_cloud_and_off_for_local_unless_told_otherwise(tmp_path):
+    assert {s.cache for s in load_config(write(tmp_path, BASE)).expand()} == {False}
+    assert {s.cache for s in load_config(write(tmp_path, CLAUDE)).expand()} == {True}
+    off = CLAUDE.replace('kind = "claude"', 'kind = "claude"\ncache = false')
+    assert {s.cache for s in load_config(write(tmp_path, off)).expand()} == {False}
+
+
+def test_cache_cannot_be_turned_on_for_local_backends(tmp_path):
+    with pytest.raises(ConfigError, match="cloud backends only"):
+        load_config(write(tmp_path, BASE.replace('kind = "ollama"', 'kind = "ollama"\ncache = true')))
+
+
+def test_factory_wraps_cloud_backends_in_the_cache_and_leaves_local_ones_alone(tmp_path):
+    from medext.backends.cache import CachedBackend
+    from medext.backends.cloud import ClaudeBackend
+    from medext.backends.local import OllamaBackend
+
+    cloud = build_extractor(load_config(write(tmp_path, CLAUDE)).expand()[0], cache_dir=tmp_path / "c")
+    assert isinstance(cloud.backend, CachedBackend) and isinstance(cloud.backend.inner, ClaudeBackend)
+    local = build_extractor(load_config(write(tmp_path, BASE)).expand()[0])
+    assert isinstance(local.backend, OllamaBackend)
+    off = CLAUDE.replace('kind = "claude"', 'kind = "claude"\ncache = false')
+    assert isinstance(build_extractor(load_config(write(tmp_path, off)).expand()[0]).backend, ClaudeBackend)
+
+
+# --- OpenAI backend (D28) -----------------------------------------------------------------------------------------
+
+OPENAI = BASE.replace('kind = "ollama"', 'kind = "openai"').replace('models = ["m:1b", "m:3b"]', 'models = ["gpt-5.1"]')
+
+
+def test_openai_settings_reach_every_run_spec(tmp_path):
+    text = OPENAI.replace('kind = "openai"', 'kind = "openai"\ntemperature = "omit"\nreasoning_effort = "low"')
+    specs = load_config(write(tmp_path, text)).expand()
+    assert {(s.backend, s.cloud_temperature, s.cloud_reasoning_effort, s.cache) for s in specs} == {("openai", "omit", "low", True)}
+
+
+@pytest.mark.parametrize("backend_kind, line, match", [
+    ("ollama", 'reasoning_effort = "low"', "OpenAI backend only"),
+    ("claude", 'reasoning_effort = "low"', "OpenAI backend only"),
+    ("openai", 'thinking = "disabled"', "Claude backend only"),
+    ("openai", 'effort = "low"', "Claude backend only"),
+])
+def test_cloud_specific_settings_are_rejected_on_the_wrong_backend(tmp_path, backend_kind, line, match):
+    text = BASE.replace('kind = "ollama"', f'kind = "{backend_kind}"\n{line}')
+    with pytest.raises(ConfigError, match=match):
+        load_config(write(tmp_path, text))
+
+
+def test_openai_runs_only_on_datasets_the_backend_allows(tmp_path, monkeypatch):
+    assert load_config(write(tmp_path, OPENAI)).expand()[0].backend == "openai"
+    monkeypatch.setattr("medext.pipeline.config.CLOUD_ALLOWED_SOURCES", {"casi_status": "casi"})
+    with pytest.raises(ConfigError, match="must not be used"):
+        load_config(write(tmp_path, OPENAI))
+
+
+def test_the_committed_gpt_config_runs_once_a_model_is_given():
+    cfg = load_config(CONFIGS / "e5_gpt.toml")
+    with pytest.raises(ConfigError, match="SPEC §13"):
+        cfg.expand()
+    specs = cfg.expand(["gpt-5.1"])
+    assert {s.backend for s in specs} == {"openai"} and {s.model for s in specs} == {"gpt-5.1"}
+    assert all(s.max_tokens >= 4096 and s.cache for s in specs)
+
+
+def test_factory_builds_a_cached_openai_backend(tmp_path):
+    from medext.backends.cache import CachedBackend
+    from medext.backends.openai_api import OpenAIBackend
+
+    ext = build_extractor(load_config(write(tmp_path, OPENAI)).expand()[0], cache_dir=tmp_path / "c")
+    assert isinstance(ext.backend, CachedBackend) and isinstance(ext.backend.inner, OpenAIBackend)
+    assert ext.describe()["system"] == "openai" and ext.describe()["model"] == "gpt-5.1"

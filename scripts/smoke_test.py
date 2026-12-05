@@ -1,11 +1,14 @@
-"""Check that a local model works end to end: synthetic note -> backend -> JSON -> merge -> grounding -> scorer.
+"""Check that a model works end to end: synthetic note -> backend -> JSON -> merge -> grounding -> scorer.
 
     python scripts/smoke_test.py --model llama3.2:3b
     python scripts/smoke_test.py --model llama3.2:3b --model qwen2.5:3b --stage two_stage
     python scripts/smoke_test.py                      # every model in configs/e1_zero_shot.toml
+    ANTHROPIC_API_KEY=... python scripts/smoke_test.py --claude-model claude-opus-5-5   # the Claude API (one call)
+    OPENAI_API_KEY=...    python scripts/smoke_test.py --openai-model <model id>       # the OpenAI API (one call)
 
-Uses a made-up note (no dataset needed). Prints what the server reports about the model (check the quantization is
-4-bit), the raw output, the parsed and grounded result, the time, and a relaxed-mode score against the made-up gold.
+Uses a made-up note (no dataset needed, nothing restricted leaves the machine). Prints what the backend reports about
+the model (Ollama: check the quantization is 4-bit; Claude: the temperature/thinking settings actually used), the raw
+output, the parsed and grounded result, the time, and a relaxed-mode score against the made-up gold.
 Exit code 1 if any model's output was invalid.
 """
 
@@ -17,6 +20,8 @@ import sys
 from pathlib import Path
 
 from medext.backends.base import BackendError, ExtractConfig
+from medext.backends.cloud import EFFORT_LEVELS, ClaudeBackend
+from medext.backends.openai_api import OpenAIBackend
 from medext.backends.local import DEFAULT_HOST, OllamaBackend
 from medext.eval.scorer import score_dataset
 from medext.pipeline.config import load_config
@@ -45,24 +50,51 @@ EXAMPLE = Example.model_validate({
 E1_CONFIG = Path(__file__).resolve().parents[1] / "configs" / "e1_zero_shot.toml"
 
 
+def _backends(args) -> list[tuple[str, object, int]]:
+    """(label, backend, max_tokens) for every model asked for."""
+    ollama = args.model or ([] if (args.claude_model or args.openai_model) else load_config(E1_CONFIG).grid.models)
+    found: list[tuple[str, object, int]] = [
+        (m, OllamaBackend(m, host=args.host), ExtractConfig().max_tokens) for m in ollama
+    ]
+    for m in args.claude_model or []:
+        backend = ClaudeBackend(
+            m, temperature=args.claude_temperature, thinking=args.claude_thinking, effort=args.claude_effort
+        )
+        found.append((m, backend, 4096))  # thinking tokens count toward max_tokens: leave room
+    for m in args.openai_model or []:
+        backend = OpenAIBackend(m, temperature=args.openai_temperature, reasoning_effort=args.openai_reasoning_effort)
+        found.append((m, backend, 4096))  # reasoning tokens count toward the limit too
+    return found
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", action="append", help="Ollama model tag (repeatable)")
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--stage", choices=["single_stage", "two_stage"], default="single_stage")
+    parser.add_argument("--claude-model", action="append", help="Claude model id (repeatable); needs ANTHROPIC_API_KEY")
+    parser.add_argument("--claude-temperature", choices=["zero", "omit"], help="default: automatic per model (D26)")
+    parser.add_argument("--claude-thinking", choices=["default", "disabled"], default="default")
+    parser.add_argument("--claude-effort", choices=list(EFFORT_LEVELS))
+    parser.add_argument("--openai-model", action="append", help="OpenAI model id (repeatable); needs OPENAI_API_KEY")
+    parser.add_argument("--openai-temperature", choices=["zero", "omit"], help="default: automatic per model (D28)")
+    parser.add_argument("--openai-reasoning-effort", help="default: the model's own default")
     args = parser.parse_args(argv)
-    models = args.model or load_config(E1_CONFIG).grid.models
 
     print(f"note: {NOTE}\n")
     invalid = 0
-    for model in models:
-        print(f"=== {model} ({args.stage}) ===")
+    for label, backend, max_tokens in _backends(args):
+        print(f"=== {label} ({args.stage}) ===")
         try:
-            backend = OllamaBackend(model, host=args.host)
             extractor = PromptedExtractor(backend, load_prompt_set(), prompting="zero_shot", stage=args.stage)
-            info = backend.describe()
-            print(f"server: quantization={info['quantization']} size={info['parameter_size']} family={info['family']}")
-            settings = RunSettings(run_id="smoke", experiment="smoke", config=ExtractConfig(seed=42))
+            info = backend.describe()  # Ollama: asks the server (fails here if the model is not pulled)
+            if info["system"] == "ollama":
+                print(f"server: quantization={info['quantization']} size={info['parameter_size']} family={info['family']}")
+            elif info["system"] == "claude":
+                print(f"claude: temperature={info['temperature']} thinking={info['thinking']} effort={info['effort']}")
+            else:
+                print(f"openai: temperature={info['temperature']} reasoning_effort={info['reasoning_effort']} seed={info['seed']}")
+            settings = RunSettings(run_id="smoke", experiment="smoke", config=ExtractConfig(seed=42, max_tokens=max_tokens))
             record = run_example(EXAMPLE, extractor, settings)
         except BackendError as e:
             print(f"FAILED: {e}\n")

@@ -14,6 +14,29 @@ python scripts/run_experiment.py configs/e1_zero_shot.toml --dry-run
 python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.2-3b-instruct
 ```
 
+Claude API (E5, public data only; needs `ANTHROPIC_API_KEY` in your environment, never in a file; see `configs/e5_claude.toml` and SPEC D26):
+
+```bash
+python scripts/smoke_test.py --claude-model claude-opus-4-6          # one made-up note, one call
+python scripts/run_experiment.py configs/e5_claude.toml --models claude-opus-4-6 --limit 3
+```
+
 Results go to `runs/<run_id>/` (`metadata.json`, `predictions.jsonl`; gitignored). Interrupt and re-run any time: finished
 examples are kept. Score a run with `medext.pipeline.run.load_predictions(run_dir, grounded=False)` and
 `medext.eval.scorer.score_dataset`. Details: `SPEC.md`, `PLAN.md`, `WORKLOG.md`.
+
+OpenAI API instead of (or next to) Claude (needs an OpenAI API balance and `OPENAI_API_KEY`; see `configs/e5_gpt.toml`, SPEC D28):
+
+```bash
+python scripts/smoke_test.py --openai-model <model id>                                  # one made-up note, one call
+python scripts/run_experiment.py configs/e5_gpt.toml --models <model id> --limit 3
+```
+
+### Protecting paid (cloud) results
+
+- Every example is saved the moment it finishes, and a finished run is never repeated. Re-running the same command resumes.
+- Answers from a cloud model are also saved in `runs/_cache/`, keyed by exactly what was asked. Asking the same thing again
+  (a 3-note test followed by the full run, `--force`, a damaged run folder) is answered from disk and costs nothing; such
+  notes show `cached` in their `warnings`. A different model, prompt, schema or seed is a new question.
+- `--force` never deletes: the old run moves to `runs/_discarded/`.
+- Back up before anything risky, and put it on the shared drive: `zip -r runs_backup_$(date +%F).zip runs` (includes the cache).
