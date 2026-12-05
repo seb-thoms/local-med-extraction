@@ -17,6 +17,11 @@ Template:
 
 ---
 
+## 2026-12-04 — Sebastian — Pin Q4_K_M model tags for E1/E2 (D25)
+- **What:** E1 and E2 configs now use explicit Q4_K_M Ollama tags; default `llama3.2:1b` was Q8_0. Few-shot (E2) checked end to end (2-note smoke on 3B; prompt ~1.8k tokens, fits `num_ctx` 4096).
+- **Files:** configs/e1_zero_shot.toml, configs/e2_few_shot.toml, tests/pipeline/test_pipeline_config.py, README.md, SPEC.md (D25)
+- **For others:** pull the new tags before running (README "Running it"). Run ids now contain the full tag, e.g. `--only llama3.2-1b-instruct`. Earlier runs with default tags at a non-Q4_K_M quantization (Celine's 1B E1, Q8_0) must be re-run.
+
 ## 2026-12-02 — Celine — Few-shot gold completed (SPEC §13)
 - **What:** 3 CASI dev examples (casi_attr_0001, casi_status_0000, casi_status_0001), missing fields completed by hand; used only as prompt examples, never scored. Judgment call: fentanyl "patch" not treated as a route.
 - **Files:** src/medext/prompts/fewshot_gold.json, WORKLOG.md

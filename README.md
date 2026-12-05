@@ -6,11 +6,12 @@ This is our NLP final project (work in progress): a fully local pipeline that ex
 
 ```bash
 conda env create -f environment.yml && conda activate medext && pip install -e . --no-build-isolation
-for m in llama3.2:1b llama3.2:3b qwen2.5:1.5b qwen2.5:3b phi3.5 llama3.1:8b; do ollama pull $m; done   # Ollama serving on localhost
+for m in llama3.2:1b llama3.2:3b qwen2.5:1.5b qwen2.5:3b llama3.1:8b; do ollama pull $m-instruct-q4_K_M; done   # 4-bit tags (D25)
+ollama pull phi3.5:3.8b-mini-instruct-q4_K_M   # Ollama serving on localhost
 
 python scripts/smoke_test.py --model llama3.2:3b          # one made-up note end to end, no data needed
 python scripts/run_experiment.py configs/e1_zero_shot.toml --dry-run
-python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.2-3b
+python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.2-3b-instruct
 ```
 
 Results go to `runs/<run_id>/` (`metadata.json`, `predictions.jsonl`; gitignored). Interrupt and re-run any time: finished
