@@ -94,7 +94,9 @@ def test_empty_or_blank_models_cannot_run(tmp_path, models):
 def test_committed_configs_are_valid(name):
     specs = load_config(CONFIGS / f"{name}.toml").expand()
     assert len(specs) == 6 * 2 * 4                                   # 6 models x 2 stages x 4 datasets
-    assert {s.model for s in specs} >= {"llama3.2:1b", "llama3.2:3b", "qwen2.5:1.5b", "qwen2.5:3b", "phi3.5", "llama3.1:8b"}
+    assert {s.model for s in specs} == {"llama3.2:1b-instruct-q4_K_M", "llama3.2:3b-instruct-q4_K_M",
+                                        "qwen2.5:1.5b-instruct-q4_K_M", "qwen2.5:3b-instruct-q4_K_M",
+                                        "phi3.5:3.8b-mini-instruct-q4_K_M", "llama3.1:8b-instruct-q4_K_M"}  # D25
     assert {s.split for s in specs} == {"test"} and {s.backend for s in specs} == {"ollama"}
     assert {s.prompting for s in specs} == ({"zero_shot"} if name == "e1_zero_shot" else {"few_shot"})
 

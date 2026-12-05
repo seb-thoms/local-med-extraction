@@ -15,7 +15,11 @@ num_ctx = 4096
 max_tokens = 1024
 
 [grid]
-models = ["llama3.2:1b", "llama3.2:3b", "qwen2.5:1.5b", "qwen2.5:3b", "phi3.5", "llama3.1:8b"]
+models = [
+    "llama3.2:1b-instruct-q4_K_M", "llama3.2:3b-instruct-q4_K_M",
+    "qwen2.5:1.5b-instruct-q4_K_M", "qwen2.5:3b-instruct-q4_K_M",
+    "phi3.5:3.8b-mini-instruct-q4_K_M", "llama3.1:8b-instruct-q4_K_M",
+]  # explicit Q4_K_M tags (D25); default tags are not all 4-bit (llama3.2:1b = Q8_0)
 prompting = ["few_shot"]
 stages = ["single_stage", "two_stage"]
 datasets = ["casi_status", "casi_attr", "mtsamples", "perturbation"]

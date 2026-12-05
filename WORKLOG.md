@@ -56,6 +56,15 @@ Template:
     `run_experiment.py configs/e5_claude.toml --models <id> --limit 3` (needs `ANTHROPIC_API_KEY`). `--models` now works on every config.
   - Sebastian: Claude runs have `system="claude"`; `metadata.json` `backend` has the temperature/thinking/effort actually used. Claude
     s/note is network time, not comparable with local runs. Output tokens include thinking tokens.
+## 2026-12-05 — Sebastian — E1 zero-shot + E2 few-shot results, all 6 models at Q4_K_M
+- **What:** 72 runs (E1 + E2: 6 models × single/two-stage × CASI status, CASI attr, MTSamples), Q4_K_M, Mac GPU (s/note not CPU-only). Invalid outputs: E2 4/3,552, E1 34/3,552 (21 in Phi two-stage MTSamples). Paired bootstrap few-shot vs zero-shot (micro F1): better in 24/36, worse in 2 (Phi single CASI attr, Qwen 3B two-stage CASI status), n.s. in 10. Best: Llama 3.1 8B few-shot single (CASI attr 0.866, MTSamples 0.771); Llama 3.2 3B close on CASI (0.836).
+- **Files:** docs/results/2026-12-05-sebastian/ (tables.md incl. paired comparisons, results.csv, results.json; aggregates only)
+- **For others:** working snapshot, not the final table. Old default-tag E1 runs (llama3.2:1b Q8_0, llama3.2:3b) are superseded; don't mix them in. Run folders go to the shared drive.
+
+## 2026-12-04 — Sebastian — Pin Q4_K_M model tags for E1/E2 (D25)
+- **What:** E1 and E2 configs now use explicit Q4_K_M Ollama tags; default `llama3.2:1b` was Q8_0. Few-shot (E2) checked end to end (2-note smoke on 3B; prompt ~1.8k tokens, fits `num_ctx` 4096).
+- **Files:** configs/e1_zero_shot.toml, configs/e2_few_shot.toml, tests/pipeline/test_pipeline_config.py, README.md, SPEC.md (D25)
+- **For others:** pull the new tags before running (README "Running it"). Run ids now contain the full tag, e.g. `--only llama3.2-1b-instruct`. Earlier runs with default tags at a non-Q4_K_M quantization (Celine's 1B E1, Q8_0) must be re-run.
 
 ## 2026-12-02 — Celine — Few-shot gold completed (SPEC §13)
 - **What:** 3 CASI dev examples (casi_attr_0001, casi_status_0000, casi_status_0001), missing fields completed by hand; used only as prompt examples, never scored. Judgment call: fentanyl "patch" not treated as a route.
