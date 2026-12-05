@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from pathlib import Path
 
 from medext.backends.base import ExtractConfig, LLMBackend
+from medext.backends.cache import CachedBackend
 from medext.pipeline.config import RunSpec
 from medext.pipeline.extract import PromptedExtractor
-from medext.pipeline.run import RunSettings
+from medext.pipeline.run import DEFAULT_RUNS_DIR, RunSettings
 from medext.prompts import load_prompt_set
 from medext.prompts.fewshot import FewShot, load_fewshot
 
@@ -20,18 +22,36 @@ def build_backend(spec: RunSpec) -> LLMBackend:
     if spec.backend == "claude":
         from medext.backends.cloud import ClaudeBackend
 
-        return ClaudeBackend(spec.model)
+        return ClaudeBackend(
+            spec.model, temperature=spec.cloud_temperature, thinking=spec.cloud_thinking, effort=spec.cloud_effort
+        )
+    if spec.backend == "openai":
+        from medext.backends.openai_api import OpenAIBackend
+
+        return OpenAIBackend(spec.model, temperature=spec.cloud_temperature, reasoning_effort=spec.cloud_reasoning_effort)
     raise ValueError(f"unknown backend {spec.backend!r}")
 
 
 def build_extractor(
-    spec: RunSpec, *, backend: LLMBackend | None = None, shots: Sequence[FewShot] | None = None
+    spec: RunSpec,
+    *,
+    backend: LLMBackend | None = None,
+    shots: Sequence[FewShot] | None = None,
+    cache_dir: Path | None = None,
 ) -> PromptedExtractor:
-    """`shots` default: loaded from the few-shot gold file for few_shot runs (raises `FewShotUnavailable` if absent)."""
+    """`shots` default: loaded from the few-shot gold file for few_shot runs (raises `FewShotUnavailable` if absent).
+
+    Cloud backends are wrapped in the response cache (`backends/cache.py`) unless the config turns it off; `cache_dir`
+    defaults to `runs/_cache`. A `backend` passed in (tests) is used as is.
+    """
     if shots is None:
         shots = load_fewshot(spec.n_shots) if spec.prompting == "few_shot" else ()
+    if backend is None:
+        backend = build_backend(spec)
+        if spec.cache:
+            backend = CachedBackend(backend, cache_dir or DEFAULT_RUNS_DIR / "_cache")
     return PromptedExtractor(
-        backend or build_backend(spec),
+        backend,
         load_prompt_set(spec.prompt_version),
         prompting=spec.prompting,
         stage=spec.stage,

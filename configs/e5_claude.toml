@@ -1,22 +1,37 @@
 # E5 (SPEC §11): Claude API upper bound, public data only (CASI, MTSamples, perturbation).
-# NOT READY TO RUN, two team decisions are still open:
-#   1. the Claude model (SPEC §13): set `models` below; the runner refuses an empty list.
-#   2. the setting: "best setting from E1/E2": set `prompting` and `stages` once those results exist.
-# Needs ANTHROPIC_API_KEY in the environment. The datasets are checked here and again by the backend on every call.
+#
+# Test it on 3 notes first (needs ANTHROPIC_API_KEY in your environment; the model is passed on the command line because
+# the team has not chosen it yet, SPEC §13):
+#   python scripts/smoke_test.py --claude-model claude-opus-4-6                      # one made-up note, one call
+#   python scripts/run_experiment.py configs/e5_claude.toml --models claude-opus-4-6 --limit 3
+# Full run:
+#   python scripts/run_experiment.py configs/e5_claude.toml --models <the chosen model>
+#
+# What the model choice means (D26): current Claude models do not let us follow hard rule 6.
+#   claude-opus-4-6, claude-sonnet-4-6   accept temperature 0 and run without thinking  -> same decoding rule as the local models
+#   claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5, claude-opus-4-7/4-8   reject any temperature (even 0), and Opus 5.5 /
+#                                         Sonnet 5.5 always think -> runs are not exactly repeatable; the settings used are
+#                                         recorded in each run's metadata.json
+# The datasets are checked here and again by the backend on every call.
+# Setting: zero-shot AND few-shot, single-stage, so Claude pairs with both E1 and E2 whichever the team calls "best"
+# (use `--only few_shot` to run one). max_tokens is large because thinking tokens count toward it.
 
 [experiment]
 id = "E5"
-description = "Claude API upper bound at the best E1/E2 setting"
+description = "Claude API upper bound, single-stage, zero-shot and few-shot"
 seed = 42
 
 [backend]
 kind = "claude"
-max_tokens = 1024
+max_tokens = 8192
+# temperature = "omit"        # automatic by default: 0 where the model accepts it, left out where it rejects it
+# thinking = "disabled"       # default sends nothing; "disabled" for models that accept it (e.g. claude-haiku-5-5)
+# effort = "low"              # default: each model's own default
 
 [grid]
-models = []                      # <- the Claude model goes here
-prompting = ["zero_shot"]        # <- replace with the best setting from E1/E2
-stages = ["single_stage"]        # <- replace with the best setting from E1/E2
+models = []                      # <- the Claude model goes here, or pass --models on the command line
+prompting = ["zero_shot", "few_shot"]
+stages = ["single_stage"]
 datasets = ["casi_status", "casi_attr", "mtsamples", "perturbation"]
 split = "test"
 

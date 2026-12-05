@@ -39,12 +39,20 @@ class ExperimentSection(_Section):
 
 
 class BackendSection(_Section):
-    kind: Literal["ollama", "claude"]
+    kind: Literal["ollama", "claude", "openai"]
     host: str = DEFAULT_HOST
     allowed_hosts: list[str] = Field(default_factory=lambda: list(DEFAULT_ALLOWED_HOSTS))
     num_ctx: int = Field(default=4096, ge=512)
     max_tokens: int = Field(default=1024, ge=16)
     think: bool | None = None  # omit for the non-reasoning models in scope
+    # Cloud only (D26, D28). temperature omitted = automatic: 0 where the model accepts it, left out where it rejects it.
+    # thinking and effort: Claude only. reasoning_effort: OpenAI only.
+    temperature: Literal["zero", "omit"] | None = None
+    thinking: Literal["default", "disabled"] = "default"
+    effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
+    reasoning_effort: str | None = Field(default=None, min_length=1)  # OpenAI only; omitted = the model's default
+    # Replay saved answers instead of paying again (cloud backends). Omitted = automatic: on for cloud, off for local.
+    cache: bool | None = None
 
 
 class GridSection(_Section):
@@ -102,6 +110,11 @@ class RunSpec:
     chunk_max_chars: int
     chunk_overlap_chars: int
     max_retries: int
+    cloud_temperature: str | None = None  # Claude backend only (D26)
+    cloud_thinking: str = "default"
+    cloud_effort: str | None = None
+    cloud_reasoning_effort: str | None = None  # OpenAI backend only (D28)
+    cache: bool = False  # cloud backends: replay saved answers instead of paying again
 
     @property
     def run_id(self) -> str:
@@ -117,15 +130,29 @@ class ExperimentConfig(_Section):
     pipeline: PipelineSection = Field(default_factory=PipelineSection)
 
     @model_validator(mode="after")
-    def _claude_only_on_allowed_datasets(self) -> ExperimentConfig:
-        if self.backend.kind == "claude":
-            bad = [d for d in self.grid.datasets if d not in CLOUD_ALLOWED_SOURCES]
-            if bad:
-                raise ValueError(f"the Claude API must not be used on {bad}; allowed: {sorted(CLOUD_ALLOWED_SOURCES)}")
+    def _cloud_settings_only_for_claude(self) -> ExperimentConfig:
+        b = self.backend
+        if b.kind == "ollama" and b.temperature is not None:
+            raise ValueError("temperature applies to the cloud backends (claude, openai) only")
+        if b.kind != "claude" and (b.thinking != "default" or b.effort is not None):
+            raise ValueError("thinking and effort apply to the Claude backend only")
+        if b.kind != "openai" and b.reasoning_effort is not None:
+            raise ValueError("reasoning_effort applies to the OpenAI backend only")
+        if b.kind == "ollama" and b.cache:
+            raise ValueError("cache applies to cloud backends only (local runs are free; replaying would distort speed)")
         return self
 
-    def expand(self) -> list[RunSpec]:
-        models = [m for m in self.grid.models]
+    @model_validator(mode="after")
+    def _claude_only_on_allowed_datasets(self) -> ExperimentConfig:
+        if self.backend.kind in ("claude", "openai"):
+            bad = [d for d in self.grid.datasets if d not in CLOUD_ALLOWED_SOURCES]
+            if bad:
+                raise ValueError(f"the cloud API must not be used on {bad}; allowed: {sorted(CLOUD_ALLOWED_SOURCES)}")
+        return self
+
+    def expand(self, models: list[str] | None = None) -> list[RunSpec]:
+        """The grid of runs. `models` replaces the config's model list (e.g. `--models` on the command line)."""
+        models = list(self.grid.models if models is None else models)
         if not models or any(not m.strip() for m in models):
             raise ConfigError(
                 f"experiment {self.experiment.id}: grid.models is empty or has a blank entry. "
@@ -151,6 +178,11 @@ class ExperimentConfig(_Section):
                 chunk_max_chars=self.pipeline.chunk_max_chars,
                 chunk_overlap_chars=self.pipeline.chunk_overlap_chars,
                 max_retries=self.pipeline.max_retries,
+                cloud_temperature=self.backend.temperature,
+                cloud_thinking=self.backend.thinking,
+                cloud_effort=self.backend.effort,
+                cloud_reasoning_effort=self.backend.reasoning_effort,
+                cache=self.backend.kind != "ollama" if self.backend.cache is None else self.backend.cache,
             )
             for model in models
             for prompting in self.grid.prompting

@@ -250,3 +250,76 @@ def test_input_validation(tmp_path):
     for bad in ("../escape", "a/b", "with space", ""):
         with pytest.raises(ValueError):
             RunSettings(run_id=bad, experiment="E1")
+
+
+# --- credits are never lost or paid twice ---------------------------------------------------------------------
+
+def test_force_moves_the_old_results_aside_instead_of_deleting_them(tmp_path):
+    texts, exs = three_examples()
+    answers = {texts[0]: output(ZOFRAN), texts[1]: output(ASPIRIN), texts[2]: output()}
+    run_dataset(exs, FakeExtractor(answers), settings(), runs_dir=tmp_path, env=ENV, log=QUIET)
+    before = (tmp_path / settings().run_id / "predictions.jsonl").read_text()
+    lines = []
+    run_dataset(exs, FakeExtractor(answers), settings(), runs_dir=tmp_path, env=ENV, log=lines.append, force=True)
+    (archived,) = list((tmp_path / "_discarded").iterdir())
+    assert archived.name.startswith(settings().run_id + "__")
+    assert (archived / "predictions.jsonl").read_text() == before and (archived / "metadata.json").exists()
+    assert any("previous results kept in" in line for line in lines)
+    assert len(load_records(tmp_path / settings().run_id)) == 3                    # and the new run is complete
+
+
+def test_the_table_builder_never_mistakes_archives_or_cache_for_runs(tmp_path):
+    from medext.eval.results import find_runs
+
+    texts, exs = three_examples()
+    answers = {texts[0]: output(ZOFRAN), texts[1]: output(ASPIRIN), texts[2]: output()}
+    run_dataset(exs, FakeExtractor(answers), settings(), runs_dir=tmp_path, env=ENV, log=QUIET)
+    run_dataset(exs, FakeExtractor(answers), settings(), runs_dir=tmp_path, env=ENV, log=QUIET, force=True)
+    (tmp_path / "_cache" / "claude").mkdir(parents=True)
+    (tmp_path / "_cache" / "claude" / "abc.json").write_text("{}")
+    assert [d.name for d in find_runs(tmp_path)] == [settings().run_id]
+
+
+class PaidBackend:
+    """A stand-in for a paid API: answers by the note in the prompt and counts every call (every call costs credits)."""
+
+    name = "claude"
+
+    def __init__(self):
+        self.calls = 0
+
+    def describe(self):
+        return {"system": "claude", "model": "paid-model", "quantization": None}
+
+    def generate(self, messages, *, json_schema, config):
+        from medext.backends.base import GenerationResult
+
+        self.calls += 1
+        note = messages[-1]["content"]
+        meds = [ZOFRAN] if "Zofran" in note else [ASPIRIN] if "Aspirin" in note else []
+        return GenerationResult(text=json.dumps({"medications": meds}), latency_s=0.1, prompt_tokens=50, completion_tokens=10)
+
+
+def test_a_small_test_run_then_the_full_run_pays_only_for_the_new_notes(tmp_path):
+    from medext.backends.cache import CachedBackend
+    from medext.pipeline.extract import PromptedExtractor
+    from medext.prompts import load_prompt_set
+
+    texts, exs = three_examples()
+    paid = PaidBackend()
+
+    def extractor():
+        return PromptedExtractor(CachedBackend(paid, tmp_path / "_cache"), load_prompt_set(), prompting="zero_shot",
+                                 stage="single_stage")
+
+    run_dataset(exs[:1], extractor(), settings("T__limit1"), runs_dir=tmp_path, env=ENV, log=QUIET)   # the 1-note test
+    assert paid.calls == 1
+    run_dataset(exs, extractor(), settings("T__full"), runs_dir=tmp_path, env=ENV, log=QUIET)         # the full run
+    assert paid.calls == 3                                                    # only the 2 new notes were paid for
+    full = {r.id: r for r in load_records(tmp_path / "T__full")}
+    assert "cached" in full[exs[0].id].warnings and "cached" not in full[exs[1].id].warnings
+    # re-running everything from scratch (force) costs nothing at all, and gives the same answers
+    before = {r.id: r.parsed for r in load_records(tmp_path / "T__full")}
+    run_dataset(exs, extractor(), settings("T__full"), runs_dir=tmp_path, env=ENV, log=QUIET, force=True)
+    assert paid.calls == 3
+    assert {r.id: r.parsed for r in load_records(tmp_path / "T__full")} == before

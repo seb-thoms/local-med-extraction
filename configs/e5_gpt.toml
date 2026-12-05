@@ -1,0 +1,43 @@
+# E5, OpenAI variant (SPEC D28): the OpenAI API as the cloud upper bound, public data only (CASI, MTSamples, perturbation).
+# Use it INSTEAD of (or next to) configs/e5_claude.toml: the team decides which cloud model is reported (SPEC §13).
+#
+# Test it first (needs OPENAI_API_KEY in your environment, an OpenAI API balance, never a file; the model id comes from the
+# models your OpenAI account can use, e.g. the docs' examples use gpt-5.6; it is passed on the command line because it is
+# not chosen yet):
+#   python scripts/smoke_test.py --openai-model <model id>                           # one made-up note, one call
+#   python scripts/run_experiment.py configs/e5_gpt.toml --models <model id> --limit 3
+# Full run:
+#   python scripts/run_experiment.py configs/e5_gpt.toml --models <model id>
+#
+# Decoding (D28): gpt-5 (5.0), gpt-5.5, gpt-5.6 and o-series models reject any temperature, so for them it is omitted and the
+# run records "api default (not controllable on this model)"; models that accept it (e.g. gpt-5.1 to 5.4) get temperature 0.
+# No seed is sent. Answers are cached in runs/_cache (D27), so a repeated or forced run does not spend credits again.
+# Setting: zero-shot AND few-shot, single-stage, so GPT pairs with both E1 and E2 (use `--only few_shot` to run one).
+# max_tokens is large because reasoning tokens count toward it.
+
+[experiment]
+id = "E5"
+description = "OpenAI API upper bound, single-stage, zero-shot and few-shot"
+seed = 42
+
+[backend]
+kind = "openai"
+max_tokens = 8192
+# temperature = "omit"          # automatic by default: 0 where the model accepts it, left out where it rejects it
+# reasoning_effort = "low"      # default: the model's own default
+
+[grid]
+models = []                      # <- the OpenAI model id goes here, or pass --models on the command line
+prompting = ["zero_shot", "few_shot"]
+stages = ["single_stage"]
+datasets = ["casi_status", "casi_attr", "mtsamples", "perturbation"]
+split = "test"
+
+[prompts]
+version = "v1"
+n_shots = 3
+
+[pipeline]
+chunk_max_chars = 3000
+chunk_overlap_chars = 300
+max_retries = 0

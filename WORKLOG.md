@@ -17,6 +17,46 @@ Template:
 
 ---
 
+## 2026-12-05 — Akash — OpenAI API backend as an alternative cloud upper bound (proposed D28)
+- **What:** `backends/openai_api.py`: the team has OpenAI credits, so GPT can be the E5 cloud model instead of (or next to) Claude. Standard
+  library only (nothing new to install). Same dataset allowlist as Claude, checked before the key is read; strict structured output;
+  `max_completion_tokens`; `temperature=0` only for models that accept it (gpt-5 5.0, 5.5, 5.6 and o-series reject it); no seed; retries for
+  transient errors but never for an empty balance (the error says to add credits); answers cached like Claude's (D27).
+  Never run against the real API (no network here): the first real call is yours.
+- **Files:** `src/medext/backends/openai_api.py`, `src/medext/pipeline/{config,factory}.py`, `scripts/smoke_test.py`, `configs/e5_gpt.toml`,
+  `tests/backends/{test_openai_api,test_network_boundary}.py`, `tests/pipeline/`, `SPEC.md` (§4, §11, D28), `CLAUDE.md`, `README.md`
+- **For others:**
+  - Everyone: which cloud model we report (Claude or GPT) is still a team decision (SPEC §13). Test with
+    `python scripts/smoke_test.py --openai-model <id>` (needs `OPENAI_API_KEY`), then `run_experiment.py configs/e5_gpt.toml --models <id> --limit 3`.
+  - Sebastian: GPT runs have `system="openai"`; `metadata.json` `backend` records the temperature/reasoning effort/seed actually used.
+    Output tokens include reasoning tokens. s/note is network time, not comparable with local runs.
+
+## 2026-12-05 — Akash — Credit guard: paid answers are cached, `--force` never deletes (proposed D27)
+- **What:** `backends/cache.py` saves every cloud answer to `runs/_cache/` the moment it arrives and replays it when the same thing is
+  asked again (small test run then full run, `--force`, damaged folder, crash before the run file was written). Dataset allowlist is
+  checked before the cache is read; prompts are never stored; errors are never cached. On by default for cloud, never for local.
+  `--force` now moves old results to `runs/_discarded/`. Replayed notes carry a `cached` warning.
+- **Files:** `src/medext/backends/cache.py`, `src/medext/pipeline/{config,factory,extract,run}.py`, `scripts/run_experiment.py`,
+  `tests/backends/test_cache.py`, `tests/pipeline/`, `SPEC.md` (D27), `README.md`
+- **For others:**
+  - Sebastian: nothing changes for scoring. `runs/_cache` and `runs/_discarded` are not runs (no `metadata.json` one level down).
+    A `cached` warning means that note's answer was replayed (its `latency_s` is the original call's).
+  - Everyone running paid models: zip `runs/` (cache included) to the shared drive after a run.
+
+## 2026-12-05 — Akash — Claude API backend fixed for current models, E5 ready to test (proposed D26)
+- **What:** Read Anthropic's docs before the first real call: forced tool use (what the backend did) returns HTTP 400 on Opus 5.5 and
+  Sonnet 5.5, and `temperature` (even 0) returns 400 on Opus 4.7+ and every Claude 5.x model. Rebuilt `ClaudeBackend`: structured output
+  via `output_config.format` (schema inlined, unsupported keywords dropped), `temperature=0` only for models that accept it, optional
+  `thinking="disabled"` and `effort`, errors say which setting to change. What was used is recorded in `metadata.json` (D26: hard rule 6
+  cannot hold on current Claude models; `claude-opus-4-6` / `claude-sonnet-4-6` can). Never run against the real API yet (no network here).
+- **Files:** `src/medext/backends/cloud.py`, `src/medext/pipeline/{config,factory,extract}.py`, `scripts/{run_experiment,smoke_test}.py`,
+  `configs/e5_claude.toml`, `tests/backends/test_cloud.py`, `tests/pipeline/`, `SPEC.md` (§4, D26), `CLAUDE.md` (rule 6), `README.md`
+- **For others:**
+  - Everyone: the Claude model is still the open decision (SPEC §13). Test with `python scripts/smoke_test.py --claude-model <id>`, then
+    `run_experiment.py configs/e5_claude.toml --models <id> --limit 3` (needs `ANTHROPIC_API_KEY`). `--models` now works on every config.
+  - Sebastian: Claude runs have `system="claude"`; `metadata.json` `backend` has the temperature/thinking/effort actually used. Claude
+    s/note is network time, not comparable with local runs. Output tokens include thinking tokens.
+
 ## 2026-12-02 — Celine — Few-shot gold completed (SPEC §13)
 - **What:** 3 CASI dev examples (casi_attr_0001, casi_status_0000, casi_status_0001), missing fields completed by hand; used only as prompt examples, never scored. Judgment call: fentanyl "patch" not treated as a route.
 - **Files:** src/medext/prompts/fewshot_gold.json, WORKLOG.md

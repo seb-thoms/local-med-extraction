@@ -291,3 +291,73 @@ def test_smoke_test_script_against_the_fake_server():
         assert code == 0 and "stage 1 (free text)" in out
         code, out, _ = run_main(smoke, ["--model", "missing:1b", "--host", host])
         assert code == 1 and "FAILED" in out
+
+
+def test_models_flag_replaces_the_config_models(tmp_path, monkeypatch):
+    run_experiment = _load_script("run_experiment")
+    _prepare(tmp_path, monkeypatch)
+    try:
+        with fake_ollama() as host:
+            cfg = config(tmp_path, host, models='["missing:1b"]', prompting='["zero_shot"]', stages='["single_stage"]',
+                         datasets='["casi_attr"]')
+            code, out, err = run_main(run_experiment, [cfg, "--models", "fake-model:1b", "--runs-dir", tmp_path / "runs"])
+            assert code == 0, err
+            assert [p.name for p in (tmp_path / "runs").iterdir()] == ["T__fake-model-1b__zero_shot__single_stage__casi_attr__test"]
+    finally:
+        casi._load.cache_clear()
+
+
+def test_smoke_test_with_a_claude_model_uses_the_made_up_note_only(monkeypatch):
+    from types import SimpleNamespace
+
+    from medext.backends.cloud import ClaudeBackend
+
+    smoke = _load_script("smoke_test")
+    answer = {"medications": [
+        {"drug": d, "dose": [KNOWN[d][0]] if KNOWN[d][0] else [], "route": [KNOWN[d][1]] if KNOWN[d][1] else [],
+         "frequency": [KNOWN[d][2]] if KNOWN[d][2] else [], "status": KNOWN[d][3]} for d in _find(smoke.NOTE)]}
+    requests = []
+
+    def create(**request):
+        requests.append(request)
+        return SimpleNamespace(content=[SimpleNamespace(type="text", text=json.dumps(answer))], stop_reason="end_turn",
+                               usage=SimpleNamespace(input_tokens=900, output_tokens=120))
+
+    fake_client = SimpleNamespace(messages=SimpleNamespace(create=create))
+    monkeypatch.setattr(ClaudeBackend, "_get_client", lambda self: fake_client)
+    code, out, err = run_main(smoke, ["--claude-model", "claude-opus-5-5"])
+    assert code == 0, err
+    assert "claude: temperature=api default (not controllable on this model)" in out and "valid: True" in out
+    assert "micro 1.00" in out
+    (request,) = requests
+    assert "temperature" not in request and request["max_tokens"] == 4096        # Opus 5.5 rejects temperature
+    assert smoke.NOTE in request["messages"][-1]["content"]                       # the made-up note, nothing else
+    # only the Claude model ran: no Ollama server was needed
+    code, out, _ = run_main(smoke, ["--claude-model", "claude-sonnet-4-6", "--claude-thinking", "disabled"])
+    assert code == 0 and requests[-1]["temperature"] == 0 and requests[-1]["extra_body"]["thinking"] == {"type": "disabled"}
+
+
+def test_smoke_test_with_an_openai_model_sends_only_the_made_up_note(monkeypatch):
+    smoke = _load_script("smoke_test")
+    answer = {"medications": [
+        {"drug": d, "dose": [KNOWN[d][0]] if KNOWN[d][0] else [], "route": [KNOWN[d][1]] if KNOWN[d][1] else [],
+         "frequency": [KNOWN[d][2]] if KNOWN[d][2] else [], "status": KNOWN[d][3]} for d in _find(smoke.NOTE)]}
+    sent = []
+
+    def fake_post(url, headers, payload, timeout_s):
+        sent.append((url, payload))
+        return {"choices": [{"message": {"role": "assistant", "content": json.dumps(answer)}, "finish_reason": "stop"}],
+                "usage": {"prompt_tokens": 800, "completion_tokens": 100}}
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr("medext.backends.openai_api._post_json", fake_post)
+    code, out, err = run_main(smoke, ["--openai-model", "gpt-5.6"])
+    assert code == 0, err
+    assert "openai: temperature=api default (not controllable on this model)" in out and "seed=not sent" in out
+    assert "valid: True" in out and "micro 1.00" in out
+    ((url, payload),) = sent
+    assert url == "https://api.openai.com/v1/chat/completions"
+    assert "temperature" not in payload and payload["max_completion_tokens"] == 4096
+    assert smoke.NOTE in payload["messages"][-1]["content"]                       # the made-up note, nothing else
+    code, out, _ = run_main(smoke, ["--openai-model", "gpt-5.1", "--openai-reasoning-effort", "low"])
+    assert code == 0 and sent[-1][1]["temperature"] == 0 and sent[-1][1]["reasoning_effort"] == "low"

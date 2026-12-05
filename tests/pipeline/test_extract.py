@@ -144,6 +144,17 @@ def test_context_full_is_flagged():
     assert "context_full" not in ok.warnings
 
 
+def test_cached_answers_are_flagged_so_free_calls_are_visible():
+    assert "cached" in extractor(FakeBackend(gen(GOOD, meta={"cached": True}))).extract(NOTE, CONFIG).warnings
+    assert "cached" not in extractor(FakeBackend(gen(GOOD))).extract(NOTE, CONFIG).warnings
+
+
+def test_refusal_is_flagged_and_counts_as_invalid():
+    result = extractor(FakeBackend(gen("", meta={"stop_reason": "refusal"}))).extract(NOTE, CONFIG)
+    assert not result.valid and "refusal" in result.warnings
+    assert "refusal" not in extractor(FakeBackend(gen(GOOD, meta={"stop_reason": "end_turn"}))).extract(NOTE, CONFIG).warnings
+
+
 def test_empty_stage1_is_flagged():
     result = extractor(FakeBackend(gen("  "), gen(GOOD)), stage="two_stage").extract(NOTE, CONFIG)
     assert "stage1_empty" in result.warnings

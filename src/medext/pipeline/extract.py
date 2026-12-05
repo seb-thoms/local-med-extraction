@@ -143,6 +143,10 @@ class PromptedExtractor:
                 break
         if any(call.truncated for call in calls):
             warnings.append("truncated")
+        if any(call.meta.get("cached") for call in calls):
+            warnings.append("cached")  # answered from the local cache: no credits spent
+        if any(call.meta.get("stop_reason") == "refusal" for call in calls):
+            warnings.append("refusal")  # Claude declined: the output is not schema-valid and counts as invalid
 
         parsed = parse_output(final.text)
         return _Attempt(

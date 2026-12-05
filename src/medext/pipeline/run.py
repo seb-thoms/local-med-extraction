@@ -5,7 +5,7 @@ Layout: `runs/<run_id>/metadata.json` + `runs/<run_id>/predictions.jsonl` (gitig
 - Records are appended one example at a time and flushed, so a crash or Ctrl-C loses at most the example in flight.
   Running the same run again RESUMES: examples already in the file are skipped. The metadata carries a fingerprint
   of everything that affects the output (model, prompts, settings, example ids); resuming with a different
-  fingerprint is refused, so a run never mixes results of two setups. `force=True` starts over.
+  fingerprint is refused, so a run never mixes results of two setups. `force=True` starts over (the old results are moved to `runs/_discarded/`, never deleted).
 - An example is valid only if every one of its chunks is valid. Chunks of an invalid example are still recorded
   (raw output, error) for error analysis, but `parsed`/`grounded` are None and the scorer counts an empty prediction.
 - Nothing here prints note text; progress lines hold ids and counts only.
@@ -182,7 +182,11 @@ def run_dataset(
     meta_path, pred_path = run_dir / "metadata.json", run_dir / "predictions.jsonl"
 
     if force and run_dir.exists():
-        shutil.rmtree(run_dir)
+        # Never delete results (they may have cost credits): move them aside, under runs/_discarded/.
+        archive = Path(runs_dir) / "_discarded" / f"{settings.run_id}__{datetime.now(timezone.utc):%Y%m%dT%H%M%S}"
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(run_dir), str(archive))
+        log(f"[{settings.run_id}] force: previous results kept in {archive}")
     run_dir.mkdir(parents=True, exist_ok=True)
     env = env if env is not None else {**git_state(REPO_ROOT), "hardware": hardware_description()}
 
