@@ -17,10 +17,10 @@ Template:
 
 ---
 
-## 2026-12-05 — Sebastian — E2 few-shot results, all 6 models at Q4_K_M
-- **What:** All 36 E2 runs (6 models × single/two-stage × CASI status, CASI attr, MTSamples), commit 840adcb, Apple Mac GPU (s/note not CPU-only). 4 invalid outputs in 3,552 notes. Headline (relaxed, grounding off): 8B best (CASI attr 0.866, MTSamples 0.771); Llama 3.2 3B close on CASI (0.836); single-stage ≥ two-stage in 15/18 cells.
-- **Files:** docs/results/2026-12-05-sebastian/ (tables.md, results.csv, results.json; aggregates only)
-- **For others:** working snapshot, not the final table. Run folders go to the shared drive. E1 zero-shot is being re-run at Q4_K_M for a like-for-like few-shot vs zero-shot comparison.
+## 2026-12-05 — Sebastian — E1 zero-shot + E2 few-shot results, all 6 models at Q4_K_M
+- **What:** 72 runs (E1 + E2: 6 models × single/two-stage × CASI status, CASI attr, MTSamples), Q4_K_M, Mac GPU (s/note not CPU-only). Invalid outputs: E2 4/3,552, E1 34/3,552 (21 in Phi two-stage MTSamples). Paired bootstrap few-shot vs zero-shot (micro F1): better in 24/36, worse in 2 (Phi single CASI attr, Qwen 3B two-stage CASI status), n.s. in 10. Best: Llama 3.1 8B few-shot single (CASI attr 0.866, MTSamples 0.771); Llama 3.2 3B close on CASI (0.836).
+- **Files:** docs/results/2026-12-05-sebastian/ (tables.md incl. paired comparisons, results.csv, results.json; aggregates only)
+- **For others:** working snapshot, not the final table. Old default-tag E1 runs (llama3.2:1b Q8_0, llama3.2:3b) are superseded; don't mix them in. Run folders go to the shared drive.
 
 ## 2026-12-04 — Sebastian — Pin Q4_K_M model tags for E1/E2 (D25)
 - **What:** E1 and E2 configs now use explicit Q4_K_M Ollama tags; default `llama3.2:1b` was Q8_0. Few-shot (E2) checked end to end (2-note smoke on 3B; prompt ~1.8k tokens, fits `num_ctx` 4096).
