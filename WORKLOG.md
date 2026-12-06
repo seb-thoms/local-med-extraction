@@ -21,6 +21,15 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-06 — Swaroop — E3 (rule baseline) run on all three test sets
+- **What:** E3 re-run on `main` (`b1eb40a`, clean) with the D30 lexicon (`5af42190…`): CASI status, CASI attr, MTSamples;
+  296/296 valid, ~0.02 s/note. Micro F1 (relaxed, grounding off): CASI attr 0.593 [0.530, 0.654], CASI status 0.645
+  [0.606, 0.683], MTSamples 0.623 [0.573, 0.661]. Rules trail every LLM on CASI but beat the 1–1.5B models, Phi-3.5 and
+  Qwen 3B on MTSamples (point estimates; not yet paired-tested). Aggregates only.
+- **Files:** `docs/results/2026-12-06-swaroop/{tables.md,results.csv,results.json}` (E3 only), `WORKLOG.md`
+- **For others:** run folders zipped as `runs_swaroop_E3_2026-12-06.zip` for the shared drive (Sebastian: unzip into `runs/`
+  for the combined table). The Nov 22 E3 runs are superseded; don't use them.
+
 ## 2026-12-06 — Swaroop — Rule lexicon re-frozen on Dec 4 NDC data; all E3 runs to be redone (D30)
 - **What:** frozen lexicon is now `lex-v1` built from openFDA NDC 2026-12-04: 6,544 FDA + 12 dev names, sha256
   `5af42190…` (was NDC 2026-11-20, `00185fed…`; that file and lexicon weren't available for the final runs). Rules and tag `rules-v1-frozen` unchanged.
@@ -68,7 +77,7 @@ Submission Tue Dec 8. Feature freeze was Nov 29; remaining work is runs, tables 
 | E1 | 6 local models, zero-shot × single/two-stage, Q4_K_M | **done** (36 runs: CASI status, CASI attr, MTSamples) | `docs/results/2026-12-05-sebastian/` |
 | E2 | same, few-shot | **done** (36 runs) | same |
 | E5 | GPT-6 Luna (`gpt-6-luna`), zero/few-shot, single-stage | **done** (6 runs, 0 invalid) | `docs/results/2026-12-05-sebastian/` |
-| E3 | rule baseline | Nov 22 CASI runs superseded (old lexicon, D30); **to re-run on all 3 datasets** (see Open) | Swaroop's `runs/` |
+| E3 | rule baseline (D30 lexicon) | **done** (3 runs: CASI status, CASI attr, MTSamples; 0 invalid) | `docs/results/2026-12-06-swaroop/`; runs: `runs_swaroop_E3_2026-12-06.zip` (shared drive) |
 | E7 | grounding on/off | computed for every run by `make_tables.py`; Celine's breakdown on branch `grounding-analysis` (no PR yet) | — |
 | E8 | CPU-only profiling | **not done** (all timings so far are Mac GPU) | — |
 | E4 | Llama 2 7B (optional) | not planned | — |
@@ -80,9 +89,6 @@ MTSamples) > Llama 3.1 8B few-shot single 0.866 / 0.854 / 0.771 > Llama 3.2 3B 0
 
 ### Open (owner)
 
-- **E3 (Swaroop):** freeze check fixed (D29), lexicon re-frozen on Dec 4 data (D30); after PR #15 is merged run
-  `python scripts/run_rules.py --datasets casi_status casi_attr mtsamples` and put the run folders on the shared drive.
-- **E8 CPU profiling (Sebastian):** one CPU-only pass per model on CASI (s/note, peak RAM).
 - **Combined final table (Sebastian):** E1 + E2 + E3 + E5 with paired comparisons in `docs/results/<date>/` (the one the
   report cites), once everyone's run folders are on the shared drive.
 - **Perturbation set:** not built; every perturbation run is skipped. Proposal: cut it and report as a limitation (needs a
