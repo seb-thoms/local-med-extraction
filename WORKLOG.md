@@ -27,8 +27,8 @@ Template:
   [0.606, 0.683], MTSamples 0.623 [0.573, 0.661]. Rules trail every LLM on CASI but beat the 1–1.5B models, Phi-3.5 and
   Qwen 3B on MTSamples (point estimates; not yet paired-tested). Aggregates only.
 - **Files:** `docs/results/2026-12-06-swaroop/{tables.md,results.csv,results.json}` (E3 only), `WORKLOG.md`
-- **For others:** run folders zipped as `runs_swaroop_E3_2026-12-06.zip` for the shared drive (Sebastian: unzip into `runs/`
-  for the combined table). The Nov 22 E3 runs are superseded; don't use them.
+- **For others:** run folders zipped as `runs_swaroop_E3_2026-12-06.zip` for the shared drive (unzip into `runs/`
+  for the combined table). The Nov 22 E3 runs are superseded; don't use them. Swaroop now builds the combined final table.
 
 ## 2026-12-06 — Swaroop — Rule lexicon re-frozen on Dec 4 NDC data; all E3 runs to be redone (D30)
 - **What:** frozen lexicon is now `lex-v1` built from openFDA NDC 2026-12-04: 6,544 FDA + 12 dev names, sha256
@@ -89,7 +89,7 @@ MTSamples) > Llama 3.1 8B few-shot single 0.866 / 0.854 / 0.771 > Llama 3.2 3B 0
 
 ### Open (owner)
 
-- **Combined final table (Sebastian):** E1 + E2 + E3 + E5 with paired comparisons in `docs/results/<date>/` (the one the
+- **Combined final table (Swaroop, taken over from Sebastian Dec 6):** E1 + E2 + E3 + E5 with paired comparisons in `docs/results/<date>/` (the one the
   report cites), once everyone's run folders are on the shared drive.
 - **Perturbation set:** not built; every perturbation run is skipped. Proposal: cut it and report as a limitation (needs a
   team decision → SPEC §14).
