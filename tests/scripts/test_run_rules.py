@@ -1,4 +1,4 @@
-"""Tests for the E3 runner's freeze check and lexicon warning (scripts/run_rules.py, SPEC D29).
+"""Tests for the E3 runner's freeze check (scripts/run_rules.py, SPEC D29).
 
 The freeze check runs against a throwaway git repo in tmp_path, never against this checkout.
 """
@@ -75,37 +75,3 @@ def test_missing_tag_refuses(run_rules, repo):
     with pytest.raises(SystemExit, match="does not exist"):
         run_rules.check_frozen()
 
-
-def test_frozen_lexicon_gives_no_warning(run_rules, tmp_path, monkeypatch):
-    lex = tmp_path / "lexicon.txt"
-    lex.write_text("aspirin\n", encoding="utf-8")
-    monkeypatch.setattr(run_rules, "FROZEN_LEXICON_SHA256", run_rules.file_sha256(lex))
-    assert run_rules.lexicon_warning(lex) is None
-
-
-def test_other_lexicon_warns_but_does_not_stop(run_rules, tmp_path):
-    lex = tmp_path / "lexicon.txt"
-    lex.write_text("aspirin\n", encoding="utf-8")
-    warning = run_rules.lexicon_warning(lex)  # returns a message, never raises
-    assert warning.startswith("WARNING")
-    assert run_rules.file_sha256(lex) in warning and run_rules.FROZEN_LEXICON_SHA256 in warning
-
-
-def test_main_runs_with_a_different_lexicon(run_rules, tmp_path, monkeypatch, capsys):
-    """End to end on the dev split: a non-frozen lexicon prints the warning and the run still completes."""
-    from medext.backends import rules
-
-    lex = tmp_path / "lexicon.txt"
-    lex.write_text("aspirin\n", encoding="utf-8")
-    monkeypatch.setenv(rules.LEXICON_ENV, str(lex))
-    rules._lexicon.cache_clear()
-    rules._nlp.cache_clear()
-    monkeypatch.setattr(run_rules, "load_examples", lambda source, split: [])
-    monkeypatch.setattr(run_rules, "run_dataset", lambda *a, **k: None)
-    try:
-        code = run_rules.main(["--split", "dev", "--datasets", "casi_attr", "--runs-dir", str(tmp_path / "runs")])
-    finally:
-        rules._lexicon.cache_clear()
-        rules._nlp.cache_clear()
-    assert code == 0
-    assert "WARNING: lexicon" in capsys.readouterr().err

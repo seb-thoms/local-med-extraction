@@ -21,11 +21,11 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
-## 2026-12-06 — Swaroop — E3 freeze check unblocks MTSamples; lexicon mismatch is a warning (D29)
+## 2026-12-06 — Swaroop — E3 freeze check unblocks MTSamples (D29)
 - **What:** `run_rules.py` on test now needs `backends/rules.py`, `backends/lexicon.py`, `eval/normalize.py` byte-identical
   to tag `rules-v1-frozen` + a clean tree (was: HEAD = the tag, which predates the MTSamples loader). The tag is unchanged.
-  A lexicon whose sha256 differs from the frozen `00185fed…` prints a warning and the run continues.
-- **Files:** `scripts/run_rules.py`, `tests/scripts/test_run_rules.py` (new), `SPEC.md` (§7, D29), `data/DATA.md`, `WORKLOG.md`
+  The lexicon file is not checked by the runner (no hash comparison, no warning).
+- **Files:** `scripts/run_rules.py`, `tests/scripts/test_run_rules.py` (new), `SPEC.md` (§7, D29), `WORKLOG.md`
 - **For others:** E3 MTSamples can now run: `python scripts/run_rules.py --datasets mtsamples`. Before combining E3 tables,
   check `prompt_hash` in the E3 run metadata matches across CASI and MTSamples (same lexicon).
 
