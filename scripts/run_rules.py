@@ -3,9 +3,12 @@
     python scripts/run_rules.py                          # CASI test, both tasks (needs the freeze tag, see below)
     python scripts/run_rules.py --split dev --limit 3    # quick check on the dev pool (no freeze needed)
 
-The rules and the drug lexicon are frozen before any test scoring (SPEC §7, D21, hard rule 4): on the test split this
-script refuses to run unless HEAD carries the git tag `rules-v1-frozen` and the working tree is clean. Needs the
-generated lexicon (`python scripts/build_rules_lexicon.py`). Datasets without a loader yet are skipped with a message.
+The rules are frozen before any test scoring (SPEC §7, D21, D29, hard rule 4): on the test split this script refuses
+to run unless the rule files (FROZEN_FILES) are identical to the commit tagged `rules-v1-frozen` and the working tree
+is clean. HEAD may be newer than the tag, so datasets added later (MTSamples) can be run with the same rules.
+Needs the generated lexicon (`python scripts/build_rules_lexicon.py`); the lexicon file is not checked, and its sha256
+is recorded in every run's metadata (`prompt_hash`).
+Datasets without a loader yet are skipped with a message.
 """
 
 from __future__ import annotations
@@ -22,6 +25,9 @@ from medext.pipeline.run import DEFAULT_RUNS_DIR, REPO_ROOT, RunMismatch, RunSet
 
 FREEZE_TAG = f"{RULES_VERSION}-frozen"
 DATASETS = ("casi_status", "casi_attr", "mtsamples", "perturbation")
+# Files that define the rule system; on test they must match the freeze tag byte for byte (D29).
+# normalize.py is included because the rules use normalize_drug to merge mentions of one drug.
+FROZEN_FILES = ("src/medext/backends/rules.py", "src/medext/backends/lexicon.py", "src/medext/eval/normalize.py")
 
 
 def _git(*args: str) -> str:
@@ -29,14 +35,17 @@ def _git(*args: str) -> str:
 
 
 def check_frozen() -> None:
+    """Refuse a test run unless the rule files equal the tagged freeze and nothing is uncommitted (D29)."""
     try:
-        tagged = _git("rev-list", "-n", "1", FREEZE_TAG)
+        _git("rev-parse", "--verify", "--quiet", f"{FREEZE_TAG}^{{commit}}")
     except subprocess.CalledProcessError:
         raise SystemExit(f"refusing to run on test: git tag {FREEZE_TAG!r} does not exist (freeze the rules first)")
-    if tagged != _git("rev-parse", "HEAD"):
-        raise SystemExit(f"refusing to run on test: HEAD is not the commit tagged {FREEZE_TAG!r}")
     if _git("status", "--porcelain"):
         raise SystemExit("refusing to run on test: working tree is not clean")
+    changed = _git("diff", "--name-only", FREEZE_TAG, "--", *FROZEN_FILES)
+    if changed:
+        files = ", ".join(changed.splitlines())
+        raise SystemExit(f"refusing to run on test: rule files differ from the commit tagged {FREEZE_TAG!r}: {files}")
 
 
 def main(argv: list[str] | None = None) -> int:
