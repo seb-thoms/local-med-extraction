@@ -30,10 +30,13 @@ Record the file's `last_updated` date (printed in the lexicon header) when repor
 Notes on the download:
 
 - The same file is listed on https://open.fda.gov/data/downloads/ under **Human NDC Directory**.
-- Our copy (Nov 22): `drug-ndc-0001-of-0001.json`, 247,365,930 bytes, 138,569 products, `meta.last_updated`
-  2026-11-20. The directory is updated daily, so a later download gives a different lexicon: compare the lexicon's
-  sha256 with the one in `WORKLOG.md` (frozen rules: `00185fed27628d95d19aa2c73d2e448cd2fe407bc6287a77d81e0b40791c65ee`)
-  before comparing numbers.
+- Frozen copy (D30): `drug-ndc-0001-of-0001.json`, 246,927,221 bytes, 138,829 products, `meta.last_updated`
+  2026-12-04. Lexicon built from it: 6,544 FDA + 12 dev-supplement names, sha256
+  `5af42190ed1aee8ad5cd4dec48dce6cd91e79bcded97b938dc13340ac389488d`. The directory is updated daily, so a later
+  download gives a different lexicon: compare your lexicon's sha256 with this one (or `prompt_hash` in the E3 run
+  metadata) before comparing numbers.
+- Superseded (Nov 22, first freeze): NDC data 2026-11-20 (247,365,930 bytes, 138,569 products), 6,532 FDA + 12
+  dev-supplement names, sha256 `00185fed27628d95d19aa2c73d2e448cd2fe407bc6287a77d81e0b40791c65ee`. Not reported.
 - The FDA's own NDC directory zip (`ndctext.zip` on fda.gov) has the same product names in a different layout;
   the lexicon builder reads only the openFDA JSON.
 
