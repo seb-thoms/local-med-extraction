@@ -33,7 +33,7 @@ Notes on the download:
 - Our copy (Nov 22): `drug-ndc-0001-of-0001.json`, 247,365,930 bytes, 138,569 products, `meta.last_updated`
   2026-11-20. The directory is updated daily, so a later download gives a different lexicon: compare the lexicon's
   sha256 with the one in `WORKLOG.md` (frozen rules: `00185fed27628d95d19aa2c73d2e448cd2fe407bc6287a77d81e0b40791c65ee`)
-  before comparing numbers.
+  before comparing numbers. `scripts/run_rules.py` does this comparison and warns on a mismatch, but still runs (D29).
 - The FDA's own NDC directory zip (`ndctext.zip` on fda.gov) has the same product names in a different layout;
   the lexicon builder reads only the openFDA JSON.
 

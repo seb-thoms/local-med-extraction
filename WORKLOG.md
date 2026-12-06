@@ -21,6 +21,14 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-06 — Swaroop — E3 freeze check unblocks MTSamples; lexicon mismatch is a warning (D29)
+- **What:** `run_rules.py` on test now needs `backends/rules.py`, `backends/lexicon.py`, `eval/normalize.py` byte-identical
+  to tag `rules-v1-frozen` + a clean tree (was: HEAD = the tag, which predates the MTSamples loader). The tag is unchanged.
+  A lexicon whose sha256 differs from the frozen `00185fed…` prints a warning and the run continues.
+- **Files:** `scripts/run_rules.py`, `tests/scripts/test_run_rules.py` (new), `SPEC.md` (§7, D29), `data/DATA.md`, `WORKLOG.md`
+- **For others:** E3 MTSamples can now run: `python scripts/run_rules.py --datasets mtsamples`. Before combining E3 tables,
+  check `prompt_hash` in the E3 run metadata matches across CASI and MTSamples (same lexicon).
+
 ## 2026-12-05 — Sebastian — E5 GPT-6 Luna results added to the results tables
 - **What:** `docs/results/2026-12-05-sebastian/` now covers E1 + E2 + E5 (78 runs, 45 paired comparisons: few- vs zero-shot
   per local model; GPT few-shot vs Llama 8B, Llama 3B and GPT zero-shot). GPT-6 Luna: 0 invalid, API-default temperature (D28).
@@ -65,10 +73,8 @@ MTSamples) > Llama 3.1 8B few-shot single 0.866 / 0.854 / 0.771 > Llama 3.2 3B 0
 
 ### Open (owner)
 
-- **E3 on MTSamples (Swaroop):** `check_frozen()` in `scripts/run_rules.py` requires HEAD = the `rules-v1-frozen` commit,
-  which predates the MTSamples loader. Don't move the tag or delete the check: change it to require that
-  `backends/rules.py` and `backends/lexicon.py` are identical to the tagged version and the tree is clean (PR + test), then
-  run `python scripts/run_rules.py --datasets casi_status casi_attr mtsamples` with the frozen lexicon (sha256 `00185fed…`).
+- **E3 on MTSamples (Swaroop):** freeze check fixed (D29, Dec 6 entry); run `python scripts/run_rules.py --datasets
+  mtsamples` and put the run folder on the shared drive.
 - **E8 CPU profiling (Sebastian):** one CPU-only pass per model on CASI (s/note, peak RAM).
 - **Combined final table (Sebastian):** E1 + E2 + E3 + E5 with paired comparisons in `docs/results/<date>/` (the one the
   report cites), once everyone's run folders are on the shared drive.
