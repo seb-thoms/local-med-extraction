@@ -26,7 +26,7 @@ Template:
   296/296 valid, ~0.02 s/note. Micro F1 (relaxed, grounding off): CASI attr 0.593 [0.530, 0.654], CASI status 0.645
   [0.606, 0.683], MTSamples 0.623 [0.573, 0.661]. Rules trail every LLM on CASI but beat the 1–1.5B models, Phi-3.5 and
   Qwen 3B on MTSamples (point estimates; not yet paired-tested). Aggregates only.
-- **Files:** `WORKLOG.md`
+- **Files:** `docs/results/2026-12-06-swaroop/{tables.md,results.csv,results.json}` (E3 only), `WORKLOG.md`
 - **For others:** run folders zipped as `runs_swaroop_E3_2026-12-06.zip` for the shared drive (Sebastian: unzip into `runs/`
   for the combined table). The Nov 22 E3 runs are superseded; don't use them.
 
@@ -77,7 +77,7 @@ Submission Tue Dec 8. Feature freeze was Nov 29; remaining work is runs, tables 
 | E1 | 6 local models, zero-shot × single/two-stage, Q4_K_M | **done** (36 runs: CASI status, CASI attr, MTSamples) | `docs/results/2026-12-05-sebastian/` |
 | E2 | same, few-shot | **done** (36 runs) | same |
 | E5 | GPT-6 Luna (`gpt-6-luna`), zero/few-shot, single-stage | **done** (6 runs, 0 invalid) | `docs/results/2026-12-05-sebastian/` |
-| E3 | rule baseline (D30 lexicon) | **done** (3 runs: CASI status, CASI attr, MTSamples; 0 invalid) | `runs_swaroop_E3_2026-12-06.zip` (shared drive) |
+| E3 | rule baseline (D30 lexicon) | **done** (3 runs: CASI status, CASI attr, MTSamples; 0 invalid) | `docs/results/2026-12-06-swaroop/`; runs: `runs_swaroop_E3_2026-12-06.zip` (shared drive) |
 | E7 | grounding on/off | computed for every run by `make_tables.py`; Celine's breakdown on branch `grounding-analysis` (no PR yet) | — |
 | E8 | CPU-only profiling | **not done** (all timings so far are Mac GPU) | — |
 | E4 | Llama 2 7B (optional) | not planned | — |
