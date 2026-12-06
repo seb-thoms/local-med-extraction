@@ -1,12 +1,12 @@
 # Results
 
-- generated_at: `2026-12-05T21:56:48+00:00`
-- tables_git_commit: `1cf47d5454ede95bdf97b0b21f9bef1cd444273e`
+- generated_at: `2026-12-06T02:04:40+00:00`
+- tables_git_commit: `cae7cd6aafec41011fe676cb53c7a30b6da47c40`
 - tables_git_dirty: `False`
 - split: `test`
-- experiments: `E1 E2`
+- experiments: `E1 E2 E5`
 - datasets: `all`
-- n_runs: `72`
+- n_runs: `78`
 
 Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = valid-output rate; halluc. = ungrounded values / all extracted values (raw output); s/note = mean seconds per example without model load time. Drug F1 is the same in both modes (D15).
 
@@ -40,6 +40,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.869 [0.826, 0.909] | 0.526 [0.376, 0.667] | 0.566 [0.411, 0.694] | 0.609 [0.487, 0.704] | 0.693 [0.623, 0.755] | 100.0% | 16.3% | 3.08 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.864 [0.820, 0.901] | 0.803 [0.710, 0.884] | 0.700 [0.554, 0.816] | 0.701 [0.598, 0.796] | 0.794 [0.749, 0.836] | 100.0% | 0.7% | 1.70 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.778 [0.703, 0.842] | 0.806 [0.729, 0.873] | 0.629 [0.478, 0.750] | 0.760 [0.693, 0.822] | 0.754 [0.692, 0.800] | 100.0% | 10.6% | 5.09 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.931 [0.896, 0.959] | 0.893 [0.833, 0.944] | 0.941 [0.878, 0.981] | 0.849 [0.782, 0.907] | 0.907 [0.876, 0.933] | 100.0% | 0.0% | 2.05 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.931 [0.894, 0.961] | 0.909 [0.851, 0.956] | 0.947 [0.887, 0.984] | 0.830 [0.761, 0.892] | 0.907 [0.876, 0.934] | 100.0% | 0.0% | 2.07 |
 
 ### casi_status (test, n=100)
 
@@ -69,6 +71,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.846 [0.809, 0.880] | 0.446 [0.387, 0.498] | 0.646 [0.609, 0.680] | 100.0% | 17.0% | 3.25 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.824 [0.778, 0.865] | 0.671 [0.618, 0.727] | 0.747 [0.707, 0.788] | 100.0% | 2.5% | 2.02 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.694 [0.625, 0.758] | 0.582 [0.496, 0.653] | 0.638 [0.566, 0.703] | 100.0% | 18.4% | 4.98 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.953 [0.930, 0.973] | 0.912 [0.871, 0.946] | 0.933 [0.904, 0.957] | 100.0% | 0.2% | 2.22 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.947 [0.923, 0.969] | 0.877 [0.829, 0.917] | 0.912 [0.881, 0.937] | 100.0% | 0.0% | 2.27 |
 
 ### mtsamples (test, n=96)
 
@@ -98,6 +102,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.567 [0.475, 0.650] | 0.217 [0.117, 0.335] | 0.248 [0.116, 0.372] | 0.251 [0.130, 0.398] | 0.222 [0.167, 0.280] | 0.338 [0.277, 0.400] | 99.0% | 37.3% | 4.53 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.692 [0.621, 0.749] | 0.427 [0.293, 0.548] | 0.347 [0.154, 0.543] | 0.614 [0.458, 0.731] | 0.624 [0.549, 0.691] | 0.596 [0.523, 0.665] | 100.0% | 1.0% | 3.26 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.603 [0.505, 0.680] | 0.505 [0.372, 0.599] | 0.338 [0.178, 0.484] | 0.429 [0.274, 0.589] | 0.553 [0.455, 0.626] | 0.525 [0.437, 0.598] | 100.0% | 18.1% | 7.21 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.917 [0.888, 0.939] | 0.816 [0.738, 0.877] | 0.705 [0.573, 0.804] | 0.918 [0.863, 0.952] | 0.865 [0.823, 0.903] | 0.869 [0.830, 0.899] | 100.0% | 0.4% | 3.29 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.920 [0.891, 0.945] | 0.872 [0.815, 0.920] | 0.747 [0.625, 0.831] | 0.918 [0.866, 0.954] | 0.875 [0.835, 0.909] | 0.886 [0.851, 0.914] | 100.0% | 0.1% | 3.38 |
 
 ## Exact match, grounding off
 
@@ -129,6 +135,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.869 [0.826, 0.909] | 0.511 [0.362, 0.657] | 0.529 [0.367, 0.655] | 0.569 [0.441, 0.669] | 0.675 [0.605, 0.735] | 100.0% | 16.3% | 3.08 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.864 [0.820, 0.901] | 0.803 [0.710, 0.884] | 0.671 [0.528, 0.786] | 0.646 [0.545, 0.738] | 0.778 [0.734, 0.815] | 100.0% | 0.7% | 1.70 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.778 [0.703, 0.842] | 0.806 [0.729, 0.873] | 0.578 [0.424, 0.697] | 0.543 [0.446, 0.633] | 0.697 [0.635, 0.745] | 100.0% | 10.6% | 5.09 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.931 [0.896, 0.959] | 0.893 [0.833, 0.944] | 0.912 [0.841, 0.962] | 0.841 [0.773, 0.902] | 0.901 [0.870, 0.928] | 100.0% | 0.0% | 2.05 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.931 [0.894, 0.961] | 0.909 [0.851, 0.956] | 0.918 [0.847, 0.967] | 0.822 [0.752, 0.887] | 0.901 [0.870, 0.928] | 100.0% | 0.0% | 2.07 |
 
 ### casi_status (test, n=100)
 
@@ -158,6 +166,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.846 [0.809, 0.880] | 0.446 [0.387, 0.498] | 0.646 [0.609, 0.680] | 100.0% | 17.0% | 3.25 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.824 [0.778, 0.865] | 0.671 [0.618, 0.727] | 0.747 [0.707, 0.788] | 100.0% | 2.5% | 2.02 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.694 [0.625, 0.758] | 0.582 [0.496, 0.653] | 0.638 [0.566, 0.703] | 100.0% | 18.4% | 4.98 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.953 [0.930, 0.973] | 0.912 [0.871, 0.946] | 0.933 [0.904, 0.957] | 100.0% | 0.2% | 2.22 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.947 [0.923, 0.969] | 0.877 [0.829, 0.917] | 0.912 [0.881, 0.937] | 100.0% | 0.0% | 2.27 |
 
 ### mtsamples (test, n=96)
 
@@ -187,6 +197,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.567 [0.475, 0.650] | 0.179 [0.092, 0.289] | 0.178 [0.067, 0.312] | 0.168 [0.059, 0.314] | 0.222 [0.167, 0.280] | 0.316 [0.258, 0.377] | 99.0% | 37.3% | 4.53 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.692 [0.621, 0.749] | 0.427 [0.293, 0.548] | 0.333 [0.140, 0.531] | 0.580 [0.419, 0.709] | 0.624 [0.549, 0.691] | 0.591 [0.517, 0.661] | 100.0% | 1.0% | 3.26 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.603 [0.505, 0.680] | 0.490 [0.362, 0.587] | 0.287 [0.138, 0.431] | 0.338 [0.198, 0.486] | 0.553 [0.455, 0.626] | 0.506 [0.419, 0.580] | 100.0% | 18.1% | 7.21 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.917 [0.888, 0.939] | 0.812 [0.737, 0.875] | 0.701 [0.571, 0.798] | 0.919 [0.863, 0.952] | 0.865 [0.823, 0.903] | 0.868 [0.829, 0.899] | 100.0% | 0.4% | 3.29 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.920 [0.891, 0.945] | 0.872 [0.815, 0.920] | 0.747 [0.625, 0.831] | 0.916 [0.863, 0.951] | 0.875 [0.835, 0.909] | 0.885 [0.851, 0.914] | 100.0% | 0.1% | 3.38 |
 
 ## Relaxed match, grounding on (ungrounded values removed)
 
@@ -218,6 +230,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.874 [0.832, 0.911] | 0.548 [0.391, 0.695] | 0.735 [0.582, 0.848] | 0.652 [0.522, 0.754] | 0.742 [0.673, 0.802] | 100.0% | 16.3% | 3.08 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.869 [0.825, 0.906] | 0.803 [0.710, 0.884] | 0.700 [0.554, 0.816] | 0.704 [0.599, 0.800] | 0.796 [0.752, 0.839] | 100.0% | 0.7% | 1.70 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.781 [0.705, 0.844] | 0.813 [0.738, 0.877] | 0.704 [0.564, 0.807] | 0.692 [0.598, 0.780] | 0.758 [0.693, 0.803] | 100.0% | 10.6% | 5.09 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.931 [0.896, 0.959] | 0.893 [0.833, 0.944] | 0.941 [0.878, 0.981] | 0.849 [0.782, 0.907] | 0.907 [0.876, 0.933] | 100.0% | 0.0% | 2.05 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.931 [0.894, 0.961] | 0.909 [0.851, 0.956] | 0.947 [0.887, 0.984] | 0.830 [0.761, 0.892] | 0.907 [0.876, 0.934] | 100.0% | 0.0% | 2.07 |
 
 ### casi_status (test, n=100)
 
@@ -247,6 +261,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.846 [0.809, 0.880] | 0.446 [0.387, 0.498] | 0.646 [0.609, 0.680] | 100.0% | 17.0% | 3.25 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.829 [0.783, 0.870] | 0.675 [0.622, 0.731] | 0.752 [0.711, 0.793] | 100.0% | 2.5% | 2.02 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.703 [0.634, 0.766] | 0.590 [0.504, 0.661] | 0.647 [0.572, 0.711] | 100.0% | 18.4% | 4.98 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.953 [0.930, 0.973] | 0.912 [0.871, 0.946] | 0.933 [0.904, 0.957] | 100.0% | 0.2% | 2.22 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.947 [0.923, 0.969] | 0.877 [0.829, 0.917] | 0.912 [0.881, 0.937] | 100.0% | 0.0% | 2.27 |
 
 ### mtsamples (test, n=96)
 
@@ -276,6 +292,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.614 [0.528, 0.694] | 0.234 [0.125, 0.357] | 0.341 [0.153, 0.516] | 0.263 [0.106, 0.442] | 0.240 [0.182, 0.304] | 0.375 [0.309, 0.440] | 99.0% | 37.3% | 4.53 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.693 [0.621, 0.750] | 0.428 [0.293, 0.549] | 0.347 [0.154, 0.543] | 0.616 [0.455, 0.735] | 0.624 [0.549, 0.692] | 0.597 [0.523, 0.665] | 100.0% | 1.0% | 3.26 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.603 [0.505, 0.680] | 0.504 [0.371, 0.603] | 0.385 [0.188, 0.554] | 0.487 [0.320, 0.638] | 0.553 [0.455, 0.626] | 0.541 [0.444, 0.617] | 100.0% | 18.1% | 7.21 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.917 [0.888, 0.939] | 0.817 [0.739, 0.879] | 0.716 [0.589, 0.816] | 0.918 [0.863, 0.952] | 0.865 [0.823, 0.903] | 0.870 [0.831, 0.901] | 100.0% | 0.4% | 3.29 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.920 [0.891, 0.945] | 0.870 [0.812, 0.918] | 0.747 [0.625, 0.831] | 0.918 [0.866, 0.954] | 0.875 [0.835, 0.909] | 0.885 [0.850, 0.914] | 100.0% | 0.1% | 3.38 |
 
 ## Exact match, grounding on (ungrounded values removed)
 
@@ -307,6 +325,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.874 [0.832, 0.911] | 0.548 [0.391, 0.695] | 0.719 [0.568, 0.826] | 0.643 [0.509, 0.744] | 0.738 [0.670, 0.796] | 100.0% | 16.3% | 3.08 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.869 [0.825, 0.906] | 0.803 [0.710, 0.884] | 0.671 [0.528, 0.786] | 0.648 [0.548, 0.741] | 0.780 [0.738, 0.817] | 100.0% | 0.7% | 1.70 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.781 [0.705, 0.844] | 0.813 [0.738, 0.877] | 0.678 [0.538, 0.779] | 0.598 [0.512, 0.673] | 0.734 [0.673, 0.776] | 100.0% | 10.6% | 5.09 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.931 [0.896, 0.959] | 0.893 [0.833, 0.944] | 0.912 [0.841, 0.962] | 0.841 [0.773, 0.902] | 0.901 [0.870, 0.928] | 100.0% | 0.0% | 2.05 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.931 [0.894, 0.961] | 0.909 [0.851, 0.956] | 0.918 [0.847, 0.967] | 0.822 [0.752, 0.887] | 0.901 [0.870, 0.928] | 100.0% | 0.0% | 2.07 |
 
 ### casi_status (test, n=100)
 
@@ -336,6 +356,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.846 [0.809, 0.880] | 0.446 [0.387, 0.498] | 0.646 [0.609, 0.680] | 100.0% | 17.0% | 3.25 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.829 [0.783, 0.870] | 0.675 [0.622, 0.731] | 0.752 [0.711, 0.793] | 100.0% | 2.5% | 2.02 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.703 [0.634, 0.766] | 0.590 [0.504, 0.661] | 0.647 [0.572, 0.711] | 100.0% | 18.4% | 4.98 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.953 [0.930, 0.973] | 0.912 [0.871, 0.946] | 0.933 [0.904, 0.957] | 100.0% | 0.2% | 2.22 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.947 [0.923, 0.969] | 0.877 [0.829, 0.917] | 0.912 [0.881, 0.937] | 100.0% | 0.0% | 2.27 |
 
 ### mtsamples (test, n=96)
 
@@ -365,6 +387,8 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | E2 | qwen2.5:1.5b-instruct-q4_K_M | few_shot · two_stage | 0.614 [0.528, 0.694] | 0.198 [0.103, 0.312] | 0.326 [0.139, 0.503] | 0.230 [0.081, 0.407] | 0.240 [0.182, 0.304] | 0.365 [0.298, 0.430] | 99.0% | 37.3% | 4.53 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · single_stage | 0.693 [0.621, 0.750] | 0.428 [0.293, 0.549] | 0.333 [0.140, 0.531] | 0.589 [0.427, 0.716] | 0.624 [0.549, 0.692] | 0.593 [0.520, 0.663] | 100.0% | 1.0% | 3.26 |
 | E2 | qwen2.5:3b-instruct-q4_K_M | few_shot · two_stage | 0.603 [0.505, 0.680] | 0.504 [0.371, 0.603] | 0.364 [0.183, 0.525] | 0.424 [0.270, 0.578] | 0.553 [0.455, 0.626] | 0.533 [0.439, 0.610] | 100.0% | 18.1% | 7.21 |
+| E5 | gpt-6-luna | few_shot · single_stage | 0.917 [0.888, 0.939] | 0.813 [0.737, 0.876] | 0.712 [0.585, 0.809] | 0.919 [0.863, 0.952] | 0.865 [0.823, 0.903] | 0.869 [0.831, 0.900] | 100.0% | 0.4% | 3.29 |
+| E5 | gpt-6-luna | zero_shot · single_stage | 0.920 [0.891, 0.945] | 0.870 [0.812, 0.918] | 0.747 [0.625, 0.831] | 0.916 [0.863, 0.951] | 0.875 [0.835, 0.909] | 0.885 [0.850, 0.913] | 100.0% | 0.1% | 3.38 |
 
 ## Paired comparisons (relaxed match, grounding off; F1(A) − F1(B))
 
@@ -538,3 +562,45 @@ Cells: F1 [95% bootstrap CI] (1000 resamples of examples, seed 6120). valid = va
 | `E2__qwen2.5-3b-instruct-q4_K_M__few_shot__two_stage__mtsamples__test` | `E1__qwen2.5-3b-instruct-q4_K_M__zero_shot__two_stage__mtsamples__test` | route | +0.204 | [+0.051, +0.359] | 0.2% | yes |
 | `E2__qwen2.5-3b-instruct-q4_K_M__few_shot__two_stage__mtsamples__test` | `E1__qwen2.5-3b-instruct-q4_K_M__zero_shot__two_stage__mtsamples__test` | frequency | +0.134 | [-0.021, +0.304] | 4.6% | no |
 | `E2__qwen2.5-3b-instruct-q4_K_M__few_shot__two_stage__mtsamples__test` | `E1__qwen2.5-3b-instruct-q4_K_M__zero_shot__two_stage__mtsamples__test` | status | +0.112 | [+0.029, +0.195] | 0.3% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_status__test` | micro | +0.079 | [+0.048, +0.110] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_status__test` | drug | +0.056 | [+0.030, +0.082] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_status__test` | status | +0.102 | [+0.054, +0.148] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_status__test` | micro | +0.115 | [+0.078, +0.150] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_status__test` | drug | +0.047 | [+0.017, +0.077] | 0.2% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_status__test` | status | +0.183 | [+0.123, +0.238] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_status__test` | micro | +0.020 | [+0.001, +0.042] | 2.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_status__test` | drug | +0.006 | [-0.007, +0.021] | 20.2% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_status__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_status__test` | status | +0.035 | [+0.007, +0.071] | 1.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | micro | +0.040 | [+0.006, +0.074] | 1.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | drug | +0.021 | [-0.014, +0.052] | 11.3% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | dose | +0.051 | [-0.021, +0.121] | 9.0% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | route | +0.100 | [+0.035, +0.178] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | frequency | +0.027 | [-0.047, +0.104] | 21.6% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | micro | +0.070 | [+0.041, +0.108] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | drug | +0.046 | [+0.008, +0.084] | 1.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | dose | +0.084 | [+0.031, +0.144] | 0.1% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | route | +0.137 | [+0.081, +0.206] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__casi_attr__test` | frequency | +0.056 | [-0.030, +0.152] | 9.5% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_attr__test` | micro | -0.000 | [-0.013, +0.012] | 49.6% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_attr__test` | drug | -0.000 | [-0.014, +0.013] | 52.5% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_attr__test` | dose | -0.016 | [-0.059, +0.019] | 82.5% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_attr__test` | route | -0.006 | [-0.028, +0.012] | 83.1% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__casi_attr__test` | `E5__gpt-6-luna__zero_shot__single_stage__casi_attr__test` | frequency | +0.019 | [-0.011, +0.059] | 13.2% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | micro | +0.098 | [+0.071, +0.126] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | drug | +0.085 | [+0.053, +0.116] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | dose | +0.078 | [+0.004, +0.164] | 2.1% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | route | +0.085 | [-0.004, +0.187] | 3.3% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | frequency | +0.099 | [+0.018, +0.168] | 1.2% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.1-8b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | status | +0.127 | [+0.086, +0.166] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | micro | +0.183 | [+0.140, +0.229] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | drug | +0.155 | [+0.112, +0.211] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | dose | +0.280 | [+0.163, +0.406] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | route | +0.223 | [+0.080, +0.370] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | frequency | +0.183 | [+0.052, +0.332] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E2__llama3.2-3b-instruct-q4_K_M__few_shot__single_stage__mtsamples__test` | status | +0.141 | [+0.087, +0.207] | 0.0% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E5__gpt-6-luna__zero_shot__single_stage__mtsamples__test` | micro | -0.016 | [-0.034, -0.000] | 97.6% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E5__gpt-6-luna__zero_shot__single_stage__mtsamples__test` | drug | -0.003 | [-0.020, +0.012] | 66.1% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E5__gpt-6-luna__zero_shot__single_stage__mtsamples__test` | dose | -0.057 | [-0.103, -0.018] | 99.3% | yes |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E5__gpt-6-luna__zero_shot__single_stage__mtsamples__test` | route | -0.043 | [-0.106, +0.011] | 94.3% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E5__gpt-6-luna__zero_shot__single_stage__mtsamples__test` | frequency | +0.000 | [-0.035, +0.037] | 51.6% | no |
+| `E5__gpt-6-luna__few_shot__single_stage__mtsamples__test` | `E5__gpt-6-luna__zero_shot__single_stage__mtsamples__test` | status | -0.009 | [-0.029, +0.009] | 84.4% | no |

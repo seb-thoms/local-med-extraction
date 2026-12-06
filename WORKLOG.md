@@ -21,6 +21,13 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-05 — Sebastian — E5 GPT-6 Luna results added to the results tables
+- **What:** `docs/results/2026-12-05-sebastian/` now covers E1 + E2 + E5 (78 runs, 45 paired comparisons: few- vs zero-shot
+  per local model; GPT few-shot vs Llama 8B, Llama 3B and GPT zero-shot). GPT-6 Luna: 0 invalid, API-default temperature (D28).
+  Aggregates only. Run folders + `_cache` zipped as `runs_sebastian_E1-E2-E5_2026-12-05.zip` for the shared drive.
+- **Files:** `docs/results/2026-12-05-sebastian/{tables.md,results.csv,results.json}`, `WORKLOG.md`
+- **For others:** still a working snapshot; the final table adds E3 (rules) when Swaroop's runs are on the drive.
+
 ---
 
 ## Project status (consolidated Dec 5, 2026)
@@ -45,7 +52,7 @@ Submission Tue Dec 8. Feature freeze was Nov 29; remaining work is runs, tables 
 |---|---|---|---|
 | E1 | 6 local models, zero-shot × single/two-stage, Q4_K_M | **done** (36 runs: CASI status, CASI attr, MTSamples) | `docs/results/2026-12-05-sebastian/` |
 | E2 | same, few-shot | **done** (36 runs) | same |
-| E5 | GPT-6 Luna (`gpt-6-luna`), zero/few-shot, single-stage | **done** (6 runs, 0 invalid); table not committed yet | Sebastian's `runs/` |
+| E5 | GPT-6 Luna (`gpt-6-luna`), zero/few-shot, single-stage | **done** (6 runs, 0 invalid) | `docs/results/2026-12-05-sebastian/` |
 | E3 | rule baseline | CASI run by Swaroop on Nov 22 (his machine); **MTSamples blocked** (see Open) | Swaroop's `runs/` |
 | E7 | grounding on/off | computed for every run by `make_tables.py`; Celine's breakdown on branch `grounding-analysis` (no PR yet) | — |
 | E8 | CPU-only profiling | **not done** (all timings so far are Mac GPU) | — |
