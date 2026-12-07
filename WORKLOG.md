@@ -21,6 +21,17 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-06 — Swaroop — E7 grounding breakdown on all final runs (Celine's `eval/grounding_analysis.py`)
+- **What:** Celine's two `grounding-analysis` commits cherry-picked onto `main` (her code, unchanged; 10 tests pass) and run on
+  the 81 final runs (E1/E2 Q4_K_M, E3, E5; default-tag Llama 3B, `__limit3` and dev runs excluded). Ungrounded rates match
+  `make_tables.py`. Ungrounded values by category (single- / two-stage): unstated route/frequency 51% / 49%, schema-example
+  copies 19% / 4% (mostly "iv", "p.o.", "b.i.d."), unsupported dose/drug 11% / 13%, placeholders ("not stated") 6% / 21%,
+  wrong field 6% / 5%, correct rewordings 5% / 6%, near misses 2% / 2%. Aggregates only.
+- **Files:** `src/medext/eval/grounding_analysis.py`, `scripts/grounding_analysis.py`, `tests/eval/test_grounding_analysis.py`
+  (Celine), `docs/results/2026-12-06-swaroop/grounding_breakdown.md` (aggregates), `WORKLOG.md`
+- **For others:** supersedes branch `grounding-analysis` (don't merge that one). Per-value output goes to
+  `data/processed/grounding/ungrounded_values.csv` (gitignored). Run with explicit run dirs to skip superseded runs.
+
 ## 2026-12-06 — Swaroop — E3 (rule baseline) run on all three test sets
 - **What:** E3 re-run on `main` (`b1eb40a`, clean) with the D30 lexicon (`5af42190…`): CASI status, CASI attr, MTSamples;
   296/296 valid, ~0.02 s/note. Micro F1 (relaxed, grounding off): CASI attr 0.593 [0.530, 0.654], CASI status 0.645
@@ -78,7 +89,7 @@ Submission Tue Dec 8. Feature freeze was Nov 29; remaining work is runs, tables 
 | E2 | same, few-shot | **done** (36 runs) | same |
 | E5 | GPT-6 Luna (`gpt-6-luna`), zero/few-shot, single-stage | **done** (6 runs, 0 invalid) | `docs/results/2026-12-05-sebastian/` |
 | E3 | rule baseline (D30 lexicon) | **done** (3 runs: CASI status, CASI attr, MTSamples; 0 invalid) | `docs/results/2026-12-06-swaroop/`; runs: `runs_swaroop_E3_2026-12-06.zip` (shared drive) |
-| E7 | grounding on/off | computed for every run by `make_tables.py`; Celine's breakdown on branch `grounding-analysis` (no PR yet) | — |
+| E7 | grounding on/off | computed for every run by `make_tables.py`; pattern breakdown run on all final runs (Dec 6 entry) | this branch |
 | E8 | CPU-only profiling | **not done** (all timings so far are Mac GPU) | — |
 | E4 | Llama 2 7B (optional) | not planned | — |
 | E6 | fine-tuning, n2c2 | cancelled (n2c2 not approved, D16) | — |
@@ -93,7 +104,6 @@ MTSamples) > Llama 3.1 8B few-shot single 0.866 / 0.854 / 0.771 > Llama 3.2 3B 0
   report cites), once everyone's run folders are on the shared drive.
 - **Perturbation set:** not built; every perturbation run is skipped. Proposal: cut it and report as a limitation (needs a
   team decision → SPEC §14).
-- **Grounding analysis (Celine):** open a PR for branch `grounding-analysis`.
 - **SPEC housekeeping:** record GPT-6 Luna as the reported cloud model (closes §13 "Claude model"); few-shot gold is no
   longer open (§13).
 - **Stale branches:** `llama-1b-runs` (superseded by the Q4_K_M re-runs; raw predictions in `docs/results`, don't merge),
