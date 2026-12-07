@@ -28,7 +28,7 @@ Template:
   copies 19% / 4% (mostly "iv", "p.o.", "b.i.d."), unsupported dose/drug 11% / 13%, placeholders ("not stated") 6% / 21%,
   wrong field 6% / 5%, correct rewordings 5% / 6%, near misses 2% / 2%. Aggregates only.
 - **Files:** `src/medext/eval/grounding_analysis.py`, `scripts/grounding_analysis.py`, `tests/eval/test_grounding_analysis.py`
-  (Celine), `WORKLOG.md`
+  (Celine), `docs/results/2026-12-06-swaroop/grounding_breakdown.md` (aggregates), `WORKLOG.md`
 - **For others:** supersedes branch `grounding-analysis` (don't merge that one). Per-value output goes to
   `data/processed/grounding/ungrounded_values.csv` (gitignored). Run with explicit run dirs to skip superseded runs.
 
