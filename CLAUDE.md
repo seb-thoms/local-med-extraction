@@ -32,7 +32,7 @@ first (dose vs. frequency, discontinued/negated medications), and whether light 
 
 ### Research questions
 1. How close do 1–4B quantized models get to an 8B local model, a cloud model, and rules? (field-level F1)
-2. Which fields and phenomena fail first as models shrink? (per-field F1, perturbation set)
+2. Which fields and phenomena fail first as models shrink? (per-field F1; status errors via CASI status; the perturbation set was cut, SPEC D31)
 3. Does single-stage constrained JSON hurt accuracy vs. two-stage (free text, then structure)?
 4. Does QLoRA on 50–303 notes close the gap, and does the gain survive 4-bit quantization and cross-domain transfer?
 
@@ -64,7 +64,7 @@ first (dose vs. frequency, discontinued/negated medications), and whether light 
 | CASI medication tasks | `huggingface.co/datasets/mitclinicalml/clinical-ie` | Public | Gold (status + attributes) | **Main test set** |
 | n2c2 2018 Track 2 | `n2c2.dbmi.hms.harvard.edu/data-sets` (DBMI portal) | DUA, per member | Gold, 303 train / 202 test | Fine-tuning + BERT; 2nd test set |
 | MTSamples | `kaggle.com/datasets/tboyle10/medicaltranscriptions` | Public | We label ~50 notes | Out-of-distribution test |
-| Perturbation set | Built from CASI test | Ours | We label ~100 items | Negation/status + memorization check |
+| Perturbation set | — | — | — | **Cut (SPEC D31): never built** |
 | Asclepius | `huggingface.co/datasets/starmpcc/Asclepius-Synthetic-Clinical-Notes` | Public, non-commercial | None | Prototyping only, never reported |
 
 - **CASI has two separate tasks on (almost) different snippets.** `medication_status` labels drug names with
@@ -73,7 +73,7 @@ first (dose vs. frequency, discontinued/negated medications), and whether light 
 - **Splits:** CASI uses its **released** split, unchanged: 5 dev / 100 test per task (test identical to Agrawal
   et al., 2022). `casi_attr_0004` is quarantined from all dev use because its text is also status test snippet 72
   (`SPEC.md` §2.4). n2c2 uses its official train/test split, with 10% of train held out for validation.
-  MTSamples and the perturbation set are test only.
+  MTSamples is test only.
 
 ---
 
@@ -92,7 +92,7 @@ Each note maps to a list of medications. Full definition, gold format, and datas
 - Systems do **not** output `duration` or `reason`; gold keeps them for error analysis only.
 - Gold uses `names: [...]` instead of `drug`, so one medication can have aliases (e.g. "Ondansetron"/"Zofran").
 - Each dataset declares which fields have gold (`gold_fields`); only those are scored. CASI status → drug, status;
-  CASI attr → drug, dose, route, frequency; MTSamples/perturbation → all five; n2c2 → drug, dose, route, frequency.
+  CASI attr → drug, dose, route, frequency; MTSamples → all five; n2c2 → drug, dose, route, frequency.
 - **n2c2 mapping:** `dose` = `Strength` + `Dosage` joined into one value per mention (e.g. "81 mg 1 tablet"),
   mirroring CASI, whose dosage spans already mix both ("300 mg 2 tablets").
 
@@ -117,11 +117,11 @@ Each note maps to a list of medications. Full definition, gold format, and datas
 
 - **Small models (4-bit, run locally):** Llama 3.2 1B and 3B Instruct, Qwen2.5 1.5B and 3B Instruct, Phi-3.5-mini-instruct
 - **Local reference:** Llama 3.1 8B Instruct (optional: Llama 2 7B as a link to Wiest et al., 2024)
-- **Cloud upper bound:** one API model, CASI and MTSamples only
+- **Cloud upper bound:** one API model, CASI and MTSamples only: OpenAI GPT-6 Luna (SPEC D32)
 - **Rule-based baseline:** medSpaCy drug detection + regex for dose/route/frequency, built on the dev split only
 
 **Experiment matrix:** {5 small models + 8B} × {zero-shot, few-shot} × {single-stage, two-stage} × {grounding on/off},
-on CASI test, MTSamples, perturbation set, and n2c2 test (if available); plus rules, cloud, and fine-tuned runs.
+on CASI test and MTSamples; plus rules and cloud runs. (Perturbation set cut, SPEC D31; n2c2 and fine-tuning dropped, D16.)
 
 ---
 
@@ -193,8 +193,7 @@ local-med-extraction/
 │   │   ├── mtsamples_select.py # which MTSamples notes we label + who labels them (rules + seed; D23)
 │   │   ├── mtsamples_prelabel.py # combine + check Gemini pre-labels into one review sheet (D23)
 │   │   ├── mtsamples.py       # committed notes + Gemini silver labels → Examples (test only; D23, D24)
-│   │   ├── n2c2.py            # path from env var; never prints note text
-│   │   └── perturbation.py
+│   │   └── n2c2.py            # path from env var; never prints note text (never written: D16)
 │   ├── prompts/               # Akash — versioned prompt templates (text files) + few-shot selection (dev only)
 │   ├── backends/              # one module per system, all implementing extract(text, config) (SPEC §4)
 │   │   ├── local.py           # Akash — Ollama / llama.cpp on localhost (small models, 8B, fine-tuned)

@@ -18,9 +18,9 @@ output against gold labels with one shared scorer.
 - Prompted extraction with five small 4-bit local models: Llama 3.2 1B and 3B Instruct, Qwen2.5 1.5B and 3B
   Instruct, Phi-3.5-mini-instruct
 - Reference systems: Llama 3.1 8B Instruct (local, 4-bit; optional Llama 2 7B as a link to Wiest et al., 2024),
-  Claude API (public data only, model **TBD**), rule-based baseline
+  cloud API (public data only; GPT-6 Luna, D32), rule-based baseline
 - QLoRA fine-tuning of the best-performing 3B small model on n2c2 (only if n2c2 access is approved by Fri Nov 20)
-- Grounding check, perturbation set evaluation, CPU speed/memory profiling
+- Grounding check, CPU speed/memory profiling (the perturbation set was cut, D31)
 
 ### Out of scope
 - MIMIC data, training models from scratch, full fine-tuning, any user interface,
@@ -37,7 +37,7 @@ output against gold labels with one shared scorer.
 | CASI medication tasks (`mitclinicalml/clinical-ie`) | Gold | All, including Claude API | released split: dev 5 / test 100 per task (§2.4) |
 | n2c2 2018 Track 2 | Gold | Local and cluster only — **never Claude API, never displayed** | official train 303 / test 202; 10% of train held out as validation |
 | MTSamples | 96 notes, Gemini silver labels (D23) | All, including Claude API | test only |
-| Perturbation set | ~100 hand-labeled | All, including Claude API | test only |
+| Perturbation set | **cut (D31)**: never built | — | — |
 | Asclepius | None | Debugging only | not scored |
 
 ### 2.2 First task: document the CASI format
@@ -146,7 +146,7 @@ outputs the full schema on every dataset.
 |---|---|
 | CASI status (`casi_status`) | drug, status |
 | CASI attributes (`casi_attr`) | drug, dose, route, frequency |
-| MTSamples, perturbation set (labeled by us) | drug, dose, route, frequency, status |
+| MTSamples (Gemini silver labels, D23) | drug, dose, route, frequency, status |
 | n2c2 2018 | drug, dose, route, frequency |
 
 ### 3.4 Mapping from source labels
@@ -166,7 +166,7 @@ Mappings live in one place, with tests.
   `Frequency` → `frequency`, `Duration` → `duration`, `Reason` → `reason`. `Form` and `ADE` are not mapped.
   `status` = `null`.
 - **MTSamples:** Gemini silver labels, one row per medication, all five fields (D23, `docs/MTSAMPLES_ANNOTATION.md`).
-- **Perturbation set:** annotated directly in the gold format, with all five fields.
+- **Perturbation set:** cut (D31); never built.
 
 ---
 
@@ -244,7 +244,7 @@ Policies the steps above leave open (merge conflicts, invalid chunks, what groun
   missing, and OTC brands (Tylenol, Benadryl) are covered only if they occur in the dev gold. The stoplist is short
   and hand-made. FDA-only coverage on dev was 9/14 (status) and 6/12 (attr) gold drugs; **dev scores with the
   supplement are not evidence of quality** (the supplement is built from the dev gold) and must not be reported
-  as performance. Only CASI test, MTSamples and the perturbation set (scored once, after the freeze) count.
+  as performance. Only CASI test and MTSamples (scored once, after the freeze) count; the perturbation set was cut (D31).
 - The lexicon (file hash, NDC data date `ndc_last_updated`, filter version `lex-v1`) is frozen together with the
   rules before the first test scoring; any change after that needs a new rules version and a new run.
   **Frozen lexicon (D30):** `lex-v1` built from NDC data dated 2026-12-04, sha256 `5af42190…` (full hash and file
@@ -345,12 +345,12 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 | E2 | 5 small models + Llama 3.1 8B | few-shot × single/two-stage | CASI test, MTSamples, perturbation, n2c2 test* |
 | E3 | Rule-based | — | CASI test, MTSamples, perturbation, n2c2 test* |
 | E4 | Llama 2 7B (optional) | best setting from E1/E2 | CASI test |
-| E5 | Cloud API: Claude, or OpenAI as the alternative (D28) | best setting from E1/E2 | CASI test, MTSamples, perturbation |
+| E5 | Cloud API: OpenAI GPT-6 Luna (D28, D32) | zero/few-shot, single-stage | CASI test, MTSamples, perturbation |
 | E6 | Fine-tuned 3B model* | learning curve; quantized | CASI test, MTSamples, perturbation, n2c2 test |
 | E7 | All prompted systems | grounding on/off | all test sets |
 | E8 | Small models, 8B, fine-tuned | CPU profiling | CASI test |
 
-\* only if n2c2 is approved — **it was not (D16)**: E6 and all n2c2 test runs are dropped. Each experiment is defined in a config file and reproducible from it.
+\* only if n2c2 is approved — **it was not (D16)**: E6 and all n2c2 test runs are dropped. The perturbation set was cut (D31): no experiment has perturbation runs. Each experiment is defined in a config file and reproducible from it.
 
 ---
 
@@ -366,12 +366,12 @@ Per-example predictions on n2c2 are never committed and never printed. Aggregate
 
 ## 13. Open decisions (TBD)
 
-- Claude model for the cloud upper bound
-- **Few-shot example gold:** no CASI dev snippet has gold for all five fields (status snippets lack
-  dose/route/frequency; attr snippets lack status), but few-shot examples must show the full output schema.
-  Proposal: Celine hand-completes the missing fields for the dev snippets used as few-shot examples, stored
-  separately from the released gold and used only as prompt examples (never scored). Status: the loader and a skeleton generator (`scripts/make_fewshot_skeleton.py`) exist;
-  few-shot runs wait only for the completed `src/medext/prompts/fewshot_gold.json`.
+None open (Dec 6).
+
+- Cloud model: GPT-6 Luna (D32).
+- Few-shot example gold: done. Celine hand-completed the missing fields of 3 CASI dev snippets
+  (`src/medext/prompts/fewshot_gold.json`, Dec 2); used only as prompt examples, never scored.
+- Perturbation set: cut (D31).
 
 Resolved decisions are listed in §14.
 
@@ -413,3 +413,5 @@ a team decision; if one seems wrong, raise it rather than working around it. New
 | D25 | Dec 4 | All local models run as explicit **Q4_K_M** Ollama tags (`<model>-instruct-q4_K_M`; Phi: `phi3.5:3.8b-mini-instruct-q4_K_M`) in E1 and E2. Runs made with default tags at another quantization (e.g. `llama3.2:1b` = Q8_0) are re-run, not mixed into tables | Default tags are not all 4-bit, and the project studies 4-bit models (D1); one quantization keeps zero-shot vs few-shot and model-vs-model comparisons like for like |
 | D29 | Dec 6 | Rule-baseline freeze check, proposed by Swaroop (settled when a teammate approves the PR): on test, `run_rules.py` requires `backends/rules.py`, `backends/lexicon.py` and `eval/normalize.py` to be byte-identical to tag `rules-v1-frozen` and a clean tree, instead of HEAD = the tag. The lexicon file is not checked by the runner (no hash comparison, no warning) | The old check (HEAD = tag) made MTSamples impossible to run: its loader postdates the tag. The rules themselves stay frozen (hard rule 4). The lexicon is regenerated from a daily-updated FDA download and is not committed, so the runner does not gate on it; `prompt_hash` in every run's metadata shows which lexicon was used, and results built from different lexicons must say so |
 | D30 | Dec 6 | Rule-baseline lexicon re-frozen on openFDA NDC data dated **2026-12-04** (same builder `lex-v1`, same rules, tag `rules-v1-frozen` unchanged): 6,544 FDA + 12 dev-supplement names, sha256 `5af42190ed1aee8ad5cd4dec48dce6cd91e79bcded97b938dc13340ac389488d`. The Nov 22 build (NDC 2026-11-20, `00185fed…`) is superseded; all E3 runs (CASI status, CASI attr, MTSamples) are redone with the new lexicon and only those are reported | Neither the Nov 22 FDA download nor its lexicon was available for the final runs, and the directory changes daily, so the original lexicon could not be rebuilt from a new download. Re-running every E3 dataset on one lexicon keeps E3 a single system. No code changed and nothing was tuned on test: only the FDA input date differs (+12 FDA names net). Exception to §7's "new rules version" rule, since the rules and builder are unchanged |
+| D31 | Dec 6 | **Perturbation set cut**, decided by Sebastian (settled when a teammate approves the PR): it is never built, labeled or scored; no perturbation runs exist in any table. The configs still list `perturbation`; the runner skips it (no loader), so the existing run ids and configs stay valid. D16's "Swaroop takes over the perturbation study" no longer applies | Not built by the Nov 29 freeze and no time to label ~100 items before Dec 8. Costs (report as limitations): no targeted negation/status probe beyond CASI status, and no memorization check on CASI test (published in 2022, so it may be in the models' training data) |
+| D32 | Dec 6 | **Reported cloud upper bound = OpenAI GPT-6 Luna** (`gpt-6-luna`, `configs/e5_gpt.toml`, D28), zero-shot and few-shot, single-stage, on CASI status, CASI attr and MTSamples (6 runs). It runs at the API's default temperature (the API rejects `temperature`), recorded per run. No Claude model is reported; the Claude backend stays in the code. Closes §13 "Claude model for the cloud upper bound" | Akash had no Claude credits; the team had OpenAI credits. Hard rule 6 (temperature 0) does not hold for this one system; the report states it. Two-stage was not run for the cloud model (single-stage was as good or better for every local model) |
