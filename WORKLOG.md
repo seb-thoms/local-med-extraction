@@ -21,6 +21,17 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-06 — Swaroop — Combined final results table (`docs/results/2026-12-06/`, the one the report cites)
+- **What:** E1 + E2 + E3 + E5, 81 final runs (default-tag Llama 3.2 3B runs, `__limit3` and dev runs excluded), 86 paired
+  comparisons: Sebastian's 45 (reproduced exactly), rules vs each small model on MTSamples (5), single- vs two-stage for every
+  local model x prompting x dataset (36). Scores identical to the two per-person snapshots. New: single-stage significantly
+  better than two-stage in 21/36, never worse; rules significantly better than Llama 1B, Qwen 1.5B, Phi-3.5 on MTSamples,
+  n.s. vs Qwen 3B, worse than Llama 3B. Aggregates only.
+- **Files:** `docs/results/2026-12-06/{tables.md,results.csv,results.json}`, `WORKLOG.md`
+- **For others:** cite this folder in the report; the per-person folders are working snapshots. Rebuild: put the 81 run folders
+  in one runs dir and run `make_tables.py --runs-dir <dir> --out docs/results/2026-12-06` with the 86 `--compare` pairs listed in
+  `tables.md`.
+
 ## 2026-12-06 — Swaroop — E7 grounding breakdown on all final runs (Celine's `eval/grounding_analysis.py`)
 - **What:** Celine's two `grounding-analysis` commits cherry-picked onto `main` (her code, unchanged; 10 tests pass) and run on
   the 81 final runs (E1/E2 Q4_K_M, E3, E5; default-tag Llama 3B, `__limit3` and dev runs excluded). Ungrounded rates match
@@ -100,8 +111,6 @@ MTSamples) > Llama 3.1 8B few-shot single 0.866 / 0.854 / 0.771 > Llama 3.2 3B 0
 
 ### Open (owner)
 
-- **Combined final table (Sebastian):** E1 + E2 + E3 + E5 with paired comparisons in `docs/results/<date>/` (the one the
-  report cites), once everyone's run folders are on the shared drive.
 - **Perturbation set:** not built; every perturbation run is skipped. Proposal: cut it and report as a limitation (needs a
   team decision → SPEC §14).
 - **SPEC housekeeping:** record GPT-6 Luna as the reported cloud model (closes §13 "Claude model"); few-shot gold is no
