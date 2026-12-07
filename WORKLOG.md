@@ -20,22 +20,17 @@ Template:
 ---
 
 <!-- New entries go here, newest first. -->
-## 2026-12-02 — Celine — E7 grounding breakdown (`eval/grounding_analysis.py`)
-- **What:** Sorts every ungrounded value into gold_quirk, reworded, near_miss, placeholder, wrong_field, schema_example, unsupported_route_frequency or unsupported_dose_drug, and counts grounded-but-wrong values borrowed from another drug in the note. On llama3.2-1b zero-shot test runs: ~3% of ungrounded values are correct rewordings; the largest groups are unstated routes/frequencies (36-42%) and, in two-stage runs, placeholders like "not stated" (76 -> 494). 7-15% are copied schema examples ("300 mg 2 tablets").
-- **Files:** src/medext/eval/grounding_analysis.py, scripts/grounding_analysis.py, tests/eval/test_grounding_analysis.py, WORKLOG.md
-- **For others:** run `python scripts/grounding_analysis.py` on the full runs/ for the paper's RQ5 numbers. Schema field descriptions leak example values into small-model answers (finding, not changed after freeze).
 
-## 2026-11-25 — Sebastian — MTSamples loader (`data/mtsamples.py`), registered in `registry.py`
-- **What:** `load_mtsamples()` turns the committed `notes_to_label.csv` + `prelabels_combined.csv` into 96 test
-  `Example`s (505 medications, 1 note with none), all five gold fields; `drug` ` | ` → aliases, `NONE` → no
-  medications, same-name rows merged (D17); fails loudly on bad status, unknown/unlabeled notes, conflicting status.
-  Test only (no dev). Gold-as-prediction scores 1.0 exact + relaxed; 1 known ungrounded gold value
-  (`mtsamples_1981` "1% 20 mL"). Smoke run (Llama 3.2 3B, 2 notes) works end to end. 491 tests pass.
-- **Files:** `src/medext/data/{mtsamples,registry}.py`, `tests/data/{test_mtsamples,test_registry}.py`,
-  `tests/pipeline/test_pipeline_e2e.py` (uses `perturbation` as the dataset without a loader), `configs/e1_zero_shot.toml`
-  (comment), `docs/MTSAMPLES_ANNOTATION.md`, `CLAUDE.md`
-- **For others:** every runner now runs MTSamples automatically (`run_experiment.py`, `run_rules.py`); the cloud
-  allowlist already includes it. Report it separately as silver labels (D23). Only `perturbation` is still unloaded.
+## 2026-12-06 — Swaroop — E7 grounding breakdown on all final runs (Celine's `eval/grounding_analysis.py`)
+- **What:** Celine's two `grounding-analysis` commits cherry-picked onto `main` (her code, unchanged; 10 tests pass) and run on
+  the 81 final runs (E1/E2 Q4_K_M, E3, E5; default-tag Llama 3B, `__limit3` and dev runs excluded). Ungrounded rates match
+  `make_tables.py`. Ungrounded values by category (single- / two-stage): unstated route/frequency 51% / 49%, schema-example
+  copies 19% / 4% (mostly "iv", "p.o.", "b.i.d."), unsupported dose/drug 11% / 13%, placeholders ("not stated") 6% / 21%,
+  wrong field 6% / 5%, correct rewordings 5% / 6%, near misses 2% / 2%. Aggregates only.
+- **Files:** `src/medext/eval/grounding_analysis.py`, `scripts/grounding_analysis.py`, `tests/eval/test_grounding_analysis.py`
+  (Celine), `WORKLOG.md`
+- **For others:** supersedes branch `grounding-analysis` (don't merge that one). Per-value output goes to
+  `data/processed/grounding/ungrounded_values.csv` (gitignored). Run with explicit run dirs to skip superseded runs.
 
 ## 2026-12-06 — Swaroop — E3 (rule baseline) run on all three test sets
 - **What:** E3 re-run on `main` (`b1eb40a`, clean) with the D30 lexicon (`5af42190…`): CASI status, CASI attr, MTSamples;
@@ -94,7 +89,7 @@ Submission Tue Dec 8. Feature freeze was Nov 29; remaining work is runs, tables 
 | E2 | same, few-shot | **done** (36 runs) | same |
 | E5 | GPT-6 Luna (`gpt-6-luna`), zero/few-shot, single-stage | **done** (6 runs, 0 invalid) | `docs/results/2026-12-05-sebastian/` |
 | E3 | rule baseline (D30 lexicon) | **done** (3 runs: CASI status, CASI attr, MTSamples; 0 invalid) | `docs/results/2026-12-06-swaroop/`; runs: `runs_swaroop_E3_2026-12-06.zip` (shared drive) |
-| E7 | grounding on/off | computed for every run by `make_tables.py`; Celine's breakdown on branch `grounding-analysis` (no PR yet) | — |
+| E7 | grounding on/off | computed for every run by `make_tables.py`; pattern breakdown run on all final runs (Dec 6 entry) | this branch |
 | E8 | CPU-only profiling | **not done** (all timings so far are Mac GPU) | — |
 | E4 | Llama 2 7B (optional) | not planned | — |
 | E6 | fine-tuning, n2c2 | cancelled (n2c2 not approved, D16) | — |
@@ -109,7 +104,6 @@ MTSamples) > Llama 3.1 8B few-shot single 0.866 / 0.854 / 0.771 > Llama 3.2 3B 0
   report cites), once everyone's run folders are on the shared drive.
 - **Perturbation set:** not built; every perturbation run is skipped. Proposal: cut it and report as a limitation (needs a
   team decision → SPEC §14).
-- **Grounding analysis (Celine):** open a PR for branch `grounding-analysis`.
 - **SPEC housekeeping:** record GPT-6 Luna as the reported cloud model (closes §13 "Claude model"); few-shot gold is no
   longer open (§13).
 - **Stale branches:** `llama-1b-runs` (superseded by the Q4_K_M re-runs; raw predictions in `docs/results`, don't merge),
