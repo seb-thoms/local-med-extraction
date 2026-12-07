@@ -21,6 +21,14 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-06 — Sebastian — Cleanup: perturbation set cut (D31), GPT-6 Luna is the cloud model (D32)
+- **What:** D31: the perturbation set is cut (never built; a limitation in the report). D32: GPT-6 Luna is the reported
+  cloud upper bound (zero/few-shot, single-stage, API-default temperature). SPEC §13 now has nothing open. Project status
+  below updated (E3, E7 and the combined table are done).
+- **Files:** `SPEC.md` (§1, §2.1, §3.3–3.4, §7, §11, §13, D31, D32), `CLAUDE.md`, `PLAN.md`, `WORKLOG.md`
+- **For others:** no code or config changes. Configs still list `perturbation`; the runner skips it. Report limitations:
+  no perturbation/memorization check (D31), GPT at API-default temperature (D32), MTSamples silver labels (D23).
+
 ## 2026-12-06 — Swaroop — Combined final results table (`docs/results/2026-12-06/`, the one the report cites)
 - **What:** E1 + E2 + E3 + E5, 81 final runs (default-tag Llama 3.2 3B runs, `__limit3` and dev runs excluded), 86 paired
   comparisons: Sebastian's 45 (reproduced exactly), rules vs each small model on MTSamples (5), single- vs two-stage for every
@@ -76,7 +84,7 @@ Template:
 
 ---
 
-## Project status (consolidated Dec 5, 2026)
+## Project status (consolidated Dec 5, 2026; updated Dec 6)
 
 Submission Tue Dec 8. Feature freeze was Nov 29; remaining work is runs, tables and the report.
 
@@ -100,23 +108,23 @@ Submission Tue Dec 8. Feature freeze was Nov 29; remaining work is runs, tables 
 | E2 | same, few-shot | **done** (36 runs) | same |
 | E5 | GPT-6 Luna (`gpt-6-luna`), zero/few-shot, single-stage | **done** (6 runs, 0 invalid) | `docs/results/2026-12-05-sebastian/` |
 | E3 | rule baseline (D30 lexicon) | **done** (3 runs: CASI status, CASI attr, MTSamples; 0 invalid) | `docs/results/2026-12-06-swaroop/`; runs: `runs_swaroop_E3_2026-12-06.zip` (shared drive) |
-| E7 | grounding on/off | computed for every run by `make_tables.py`; pattern breakdown run on all final runs (Dec 6 entry) | this branch |
+| E7 | grounding on/off | **done**: computed for every run by `make_tables.py`; pattern breakdown on all 81 final runs | `docs/results/2026-12-06-swaroop/grounding_breakdown.md` |
+| **All** | **combined final table** (E1 + E2 + E3 + E5, 81 runs, 86 paired comparisons) | **done**: the report cites this | `docs/results/2026-12-06/` |
 | E8 | CPU-only profiling | **not done** (all timings so far are Mac GPU) | — |
 | E4 | Llama 2 7B (optional) | not planned | — |
 | E6 | fine-tuning, n2c2 | cancelled (n2c2 not approved, D16) | — |
+| — | perturbation set | cut (D31) | — |
 
-Headline so far (micro F1, relaxed, grounding off): GPT-6 Luna few-shot 0.907 / 0.933 / 0.869 (CASI attr / CASI status /
+Headline (micro F1, relaxed, grounding off): GPT-6 Luna few-shot 0.907 / 0.933 / 0.869 (CASI attr / CASI status /
 MTSamples) > Llama 3.1 8B few-shot single 0.866 / 0.854 / 0.771 > Llama 3.2 3B 0.836 / 0.818 / 0.686 > Qwen2.5 3B > Phi-3.5
-> 1–1.5B models. Few-shot beats zero-shot in 24/36 paired comparisons (worse in 2); single-stage ≥ two-stage in most cells.
+> 1–1.5B models; rules 0.593 / 0.645 / 0.623. Few-shot beats zero-shot in 24/36 paired comparisons (worse in 2);
+single-stage beats two-stage in 21/36 (never worse); on MTSamples, rules beat Llama 1B, Qwen 1.5B and Phi-3.5.
 
 ### Open (owner)
 
-- **Perturbation set:** not built; every perturbation run is skipped. Proposal: cut it and report as a limitation (needs a
-  team decision → SPEC §14).
-- **SPEC housekeeping:** record GPT-6 Luna as the reported cloud model (closes §13 "Claude model"); few-shot gold is no
-  longer open (§13).
+- **E8 CPU-only profiling (Sebastian).**
 - **Stale branches:** `llama-1b-runs` (superseded by the Q4_K_M re-runs; raw predictions in `docs/results`, don't merge),
-  `celine/maccrobat-v2` (not in the plan).
+  `grounding-analysis` (superseded by Swaroop's cherry-pick), `swaroop/e3-results`, `celine/maccrobat-v2` (not in the plan).
 
 ### Standing instructions (still apply)
 
