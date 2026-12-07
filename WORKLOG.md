@@ -21,6 +21,15 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-06 — Sebastian — Paired test: Llama 3.1 8B vs Llama 3.2 3B (supplement to the final table)
+- **What:** 12 paired comparisons (8B − 3B; zero/few-shot × single/two-stage × CASI attr, CASI status, MTSamples), same
+  scorer, seed 6120, 1000 resamples. 8B significantly better in 9/12 (micro). Best setting (few-shot, single-stage): CASI
+  attr +0.030 [−0.002, +0.065] n.s., CASI status +0.036 sig, MTSamples +0.085 sig (mostly dose +0.20, drug +0.07). The
+  per-run rows match `docs/results/2026-12-06/`. Aggregates only.
+- **Files:** `docs/results/2026-12-06-sebastian-3b-vs-8b/{tables.md,results.csv,results.json}` (new), `WORKLOG.md`
+- **For others:** the report cites `docs/results/2026-12-06/` for all scores and this folder only for the 3B-vs-8B
+  comparisons. Existing folders and runs are unchanged.
+
 ## 2026-12-06 — Sebastian — Cleanup: perturbation set cut (D31), GPT-6 Luna is the cloud model (D32)
 - **What:** D31: the perturbation set is cut (never built; a limitation in the report). D32: GPT-6 Luna is the reported
   cloud upper bound (zero/few-shot, single-stage, API-default temperature). SPEC §13 now has nothing open. Project status
