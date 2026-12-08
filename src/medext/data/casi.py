@@ -1,6 +1,6 @@
 # ==================================================================================================
 # Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
-# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
 #
 # What it does: Loads the two CASI medication tasks into the unified example format (released split,
 #               quarantine applied).

@@ -1,6 +1,6 @@
 # ==================================================================================================
 # Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
-# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
 #
 # What it does: Saves cloud-model answers on disk and replays them, so a repeated request is never
 #               paid for twice.

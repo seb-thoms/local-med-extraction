@@ -1,6 +1,6 @@
 # ==================================================================================================
 # Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
-# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
 #
 # What it does: The single map from a dataset name and split to its examples, shared by the runners
 #               and the results tables.

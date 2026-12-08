@@ -1,6 +1,6 @@
 # ==================================================================================================
 # Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
-# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
 #
 # What it does: Loads the versioned prompt templates (prompts/v1/) and renders the model messages.
 # Output: None (library code, imported by other modules).

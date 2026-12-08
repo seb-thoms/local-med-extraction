@@ -1,6 +1,6 @@
 # ==================================================================================================
 # Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
-# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
 #
 # What it does: Creates the backend, extractor and settings for one run from its config.
 # Output: None (library code, imported by other modules).

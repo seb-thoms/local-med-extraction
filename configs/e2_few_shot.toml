@@ -1,6 +1,6 @@
 # ==================================================================================================
 # Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
-# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
 #
 # What it does: Defines experiment E2: the 6 local models, few-shot, single- and two-stage.
 # Output: Read by scripts/run_experiment.py, which writes runs/<run_id>/ for every run listed.

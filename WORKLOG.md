@@ -28,8 +28,7 @@ Template:
   617 tests pass (3 new freeze-check tests).
 - **Files:** all code files (header only), `scripts/run_rules.py` (`strip_header`), `tests/scripts/test_run_rules.py`,
   `SPEC.md` (§7, D33), `CLAUDE.md`, `WORKLOG.md`
-- **For others:** new code files need the header too (copy it from any `.py` file). Akash is listed by first name only;
-  add your surname if you want it there.
+- **For others:** new code files need the header too (copy it from any `.py` file).
 
 ## 2026-12-06 — Sebastian — Paired test: Llama 3.1 8B vs Llama 3.2 3B (supplement to the final table)
 - **What:** 12 paired comparisons (8B − 3B; zero/few-shot × single/two-stage × CASI attr, CASI status, MTSamples), same
