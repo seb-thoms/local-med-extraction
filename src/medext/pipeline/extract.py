@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Builds the prompts (zero/few-shot) and calls the model once (single-stage) or twice
+#               (two-stage).
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract.
+# ==================================================================================================
 """Prompted extraction (SPEC.md §5): zero/few-shot x single/two-stage on top of any `LLMBackend`.
 
 - `single_stage`: one call, output constrained to the schema.

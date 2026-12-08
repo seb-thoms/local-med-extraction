@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Formats results rows as Markdown tables, CSV and JSON.
+# Output: tables.md, results.csv, results.json, when called by scripts/make_tables.py.
+# Pipeline stage: 7. Evaluate.
+# ==================================================================================================
 """Render `eval.results` rows as Markdown tables, CSV, and JSON.
 
 Headline table (D22): **relaxed match, grounding off**, one table per dataset (datasets are never pooled, D5).

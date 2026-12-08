@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Defines the shared conda environment 'medext' (Python 3.12 and pinned packages).
+# Output: The conda environment, when created with conda env create -f environment.yml.
+# Pipeline stage: Setup.
+# ==================================================================================================
 # Shared local environment (laptops). See CLAUDE.md "Environment" for the rules.
 #   create:  conda env create -f environment.yml
 #   update:  conda env update -f environment.yml --prune   (after pulling, if this file changed)

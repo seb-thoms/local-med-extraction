@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Tests for the Claude API backend, with a fake client (no network).
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Tests for medext.backends.cloud (a fake client stands in for the Anthropic SDK; no network)."""
 
 import json

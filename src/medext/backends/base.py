@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Defines the interfaces and settings every extraction system implements.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (model backends).
+# ==================================================================================================
 """Interfaces shared by every system (SPEC.md §4).
 
 Two levels, so that LLM plumbing and the extraction logic stay separate:

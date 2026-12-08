@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Tests for the cloud answer cache (answers saved and replayed, never paid twice).
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Tests for medext.backends.cache: paid answers are saved at once and replayed instead of paid for again."""
 
 import json

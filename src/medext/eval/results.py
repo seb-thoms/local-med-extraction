@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Turns saved runs into scores with confidence intervals, for exact/relaxed match and
+#               grounding off/on.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 7. Evaluate.
+# ==================================================================================================
 """Results: saved runs -> scores with confidence intervals (SPEC.md §10.3, §11).
 
 For every complete run under `runs/` (one system on one dataset and split, written by `medext.pipeline.run`):

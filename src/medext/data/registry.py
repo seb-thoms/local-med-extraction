@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: The single map from a dataset name and split to its examples, shared by the runners
+#               and the results tables.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 1. Load data.
+# ==================================================================================================
 """One place that maps a dataset name + split to its examples (SPEC.md §2).
 
 Used by the experiment runners (`scripts/run_experiment.py`, `scripts/run_rules.py`) and by the results tables

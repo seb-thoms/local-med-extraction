@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: All normalization rules used for scoring: case, punctuation, units, standard
+#               clinical abbreviations.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 7. Evaluate (also used by the rule baseline to merge drug mentions).
+# ==================================================================================================
 """All normalization rules for scoring (SPEC.md §10.2, decisions D12–D14). Nowhere else.
 
 - `normalize_drug`: used to match medications, in both modes (D12). Case, punctuation and whitespace only;

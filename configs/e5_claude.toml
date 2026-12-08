@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Defines experiment E5 with a Claude model (alternative cloud upper bound, not
+#               reported).
+# Output: Read by scripts/run_experiment.py, which writes runs/<run_id>/ for every run listed.
+# Pipeline stage: Experiment configuration.
+# ==================================================================================================
 # E5 (SPEC §11): Claude API upper bound, public data only (CASI, MTSamples, perturbation).
 #
 # Test it on 3 notes first (needs ANTHROPIC_API_KEY in your environment; the model is passed on the command line because

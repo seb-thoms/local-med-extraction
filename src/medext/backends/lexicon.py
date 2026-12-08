@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Builds and reads the drug-name list used by the rule baseline.
+# Output: The lexicon file, when called by scripts/build_rules_lexicon.py.
+# Pipeline stage: 3. Extract (model backends) (rule baseline, E3).
+# ==================================================================================================
 """Drug-name lexicon for the rule-based baseline (SPEC.md §7, D21).
 
 Built offline from two sources and written to a plain text file (one name per line, `#` comments):

@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Tests for the whole pipeline end to end against a fake Ollama server, with made-up
+#               notes.
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """End to end, offline: scripts/run_experiment.py and scripts/smoke_test.py against a fake Ollama server on
 localhost, with synthetic CASI-format files (made-up notes, not CASI data). Exercises the real HTTP client, the
 prompts, both stages, merge, grounding, run files, resume, the dev quarantine, and the scorer on the saved results."""

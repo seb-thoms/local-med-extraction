@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Makes src/medext installable (pip install -e .); dependencies stay in
+#               environment.yml.
+# Output: None.
+# Pipeline stage: Setup.
+# ==================================================================================================
 # Makes src/medext importable as `medext`.
 # One-time setup, inside the medext conda env:  pip install -e . --no-build-isolation
 # Dependencies are NOT listed here; they live in environment.yml (see CLAUDE.md "Environment").

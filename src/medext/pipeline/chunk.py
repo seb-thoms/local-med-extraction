@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Splits long notes into overlapping, sentence-aware chunks that keep their character
+#               offsets.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 2. Chunk.
+# ==================================================================================================
 """Sentence-aware chunking with overlap and character offsets (SPEC.md §6 step 1).
 
 A note that fits in `max_chars` is one chunk (CASI snippets almost always are). Longer notes are packed from whole

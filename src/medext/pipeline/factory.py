@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Creates the backend, extractor and settings for one run from its config.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 2-6. Extraction pipeline (setup).
+# ==================================================================================================
 """Build the objects for one run from its `RunSpec` (config -> backend, extractor, settings)."""
 
 from __future__ import annotations

@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Defines experiment E5 with an OpenAI model (the reported cloud upper bound, GPT-6
+#               Luna).
+# Output: Read by scripts/run_experiment.py, which writes runs/<run_id>/ for every run listed.
+# Pipeline stage: Experiment configuration.
+# ==================================================================================================
 # E5, OpenAI variant (SPEC D28): the OpenAI API as the cloud upper bound, public data only (CASI, MTSamples, perturbation).
 # Use it INSTEAD of (or next to) configs/e5_claude.toml: the team decides which cloud model is reported (SPEC §13).
 #

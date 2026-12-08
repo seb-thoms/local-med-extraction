@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Rule-based baseline: medSpaCy drug detection, regex for dose/route/frequency,
+#               context rules for status.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (model backends) (rule baseline, E3).
+# ==================================================================================================
 """Rule-based baseline (SPEC.md §7): medSpaCy drug detection + regex attributes + ConText-style status.
 
 Implements the shared `Extractor` interface (`backends/base.py`): `RulesExtractor.extract(text, config) -> ExtractResult`.

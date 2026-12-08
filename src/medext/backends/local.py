@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Calls a model served by Ollama on this machine (localhost only), with output
+#               constrained to the schema.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (model backends) (the six local models, E1/E2).
+# ==================================================================================================
 """Local backend: Ollama on localhost (SPEC.md §4, hard rule 2).
 
 Used for the small models, Llama 3.1 8B, and later the quantized fine-tuned model. Only talks to hosts in

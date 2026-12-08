@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Loads the versioned prompt templates (prompts/v1/) and renders the model messages.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (prompts).
+# ==================================================================================================
 """Versioned prompt templates (SPEC.md §5).
 
 Templates are plain text files in `prompts/<version>/`. A version is never edited after results exist for it: a

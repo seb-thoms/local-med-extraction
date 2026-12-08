@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Collects the git commit and a hardware description recorded with every run.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 6. Save (run metadata).
+# ==================================================================================================
 """Facts recorded with every run (SPEC.md §9): git commit and a description of the hardware."""
 
 from __future__ import annotations

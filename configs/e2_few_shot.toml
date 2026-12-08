@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Defines experiment E2: the 6 local models, few-shot, single- and two-stage.
+# Output: Read by scripts/run_experiment.py, which writes runs/<run_id>/ for every run listed.
+# Pipeline stage: Experiment configuration.
+# ==================================================================================================
 # E2 (SPEC §11): few-shot (3 examples from the CASI dev pool), single-stage and two-stage.
 # Needs src/medext/prompts/fewshot_gold.json (open decision, SPEC §13). Until it exists every run of this config is
 # skipped with a message; nothing else is affected.

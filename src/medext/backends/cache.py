@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Saves cloud-model answers on disk and replays them, so a repeated request is never
+#               paid for twice.
+# Output: Cached answers in runs/_cache/ (gitignored).
+# Pipeline stage: 3. Extract (model backends) (cloud systems only).
+# ==================================================================================================
 """Never pay twice for the same answer: a response cache for the paid (cloud) backends.
 
 Every answer a cloud model returns is written to disk the moment it arrives, keyed by exactly what was asked

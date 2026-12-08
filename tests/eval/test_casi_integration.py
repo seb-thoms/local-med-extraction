@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Tests for loader -> scorer on the real public CASI files (skipped if not
+#               downloaded).
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Loader -> scorer integration on real CASI files (public). Skipped if the files aren't downloaded.
 
 A system that outputs exactly the gold labels must score 1.0 on every field in both modes; anything less

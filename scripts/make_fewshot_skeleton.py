@@ -1,3 +1,13 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Writes a pre-filled file of CASI dev examples for a person to complete as few-shot
+#               prompt examples.
+# Output: data/processed/fewshot_skeleton.json (gitignored).
+# Pipeline stage: Prompt preparation (one-off); its completed result is
+#                 src/medext/prompts/fewshot_gold.json.
+# ==================================================================================================
 """Write a pre-filled few-shot gold file for a human to complete (SPEC.md §13).
 
     python scripts/make_fewshot_skeleton.py            # -> data/processed/fewshot_skeleton.json

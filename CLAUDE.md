@@ -219,6 +219,8 @@ Rules:
 - **Import from `medext.schema`; never redefine schema fields elsewhere.** Same for normalization: only `eval/normalize.py`.
 - **Dataset-specific logic stays in `data/`.** Everything downstream works on the unified `Example` format.
 - **System-specific logic stays in `backends/`.** The scorer has no per-system code.
+- **Every new code file starts with the course header (D33):** copy the `# ====…` block from any existing `.py` file and
+  fill in what it does, its output, and its pipeline stage. Never add it to prompt templates (`prompts/v1/*.txt`).
 - Tests for a module go in the matching path under `tests/`. Run all tests with `pytest` from the repo root.
 - `medext.schema` exists (Nov 21): system output `Medication` / `ExtractionOutput`, gold `GoldMedication` /
   `GoldAnnotation` / `Span`, unified record `Example`, and `extraction_json_schema()` for constrained decoding.

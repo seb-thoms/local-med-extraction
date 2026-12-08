@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Runs one system on one dataset, resumably, and loads saved predictions back for
+#               scoring.
+# Output: runs/<run_id>/metadata.json and predictions.jsonl.
+# Pipeline stage: 6. Save (and the loop over steps 2-5).
+# ==================================================================================================
 """Run one system on one dataset and save it (SPEC.md §6, §9).
 
 Layout: `runs/<run_id>/metadata.json` + `runs/<run_id>/predictions.jsonl` (gitignored, never committed).

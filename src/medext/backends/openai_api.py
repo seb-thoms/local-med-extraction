@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Calls the OpenAI API, refusing any dataset other than the public CASI and MTSamples.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (model backends) (cloud upper bound, E5: GPT-6 Luna).
+# ==================================================================================================
 """Alternative cloud upper bound: the OpenAI API (SPEC.md D28; same rules as `cloud.py`, hard rule 2).
 
 One of only three modules that touch a network (`local.py`: localhost, `cloud.py`: Claude, this one: OpenAI). Same dataset

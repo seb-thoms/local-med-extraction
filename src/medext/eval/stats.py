@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Bootstrap 95% confidence intervals and paired bootstrap tests between two systems.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 7. Evaluate.
+# ==================================================================================================
 """Bootstrap confidence intervals and paired bootstrap comparisons (SPEC.md §10.3).
 
 How it works: the scorer keeps TP/FP/FN per example. A resample draws example indices **with replacement**

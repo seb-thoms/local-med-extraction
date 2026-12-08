@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Tests for that the extraction pipeline contains no network code except allowed
+#               backends.
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Hard rule 2 as a test: no network code in the extraction pipeline.
 
 Only three modules may import network libraries: `backends/local.py` (urllib, localhost-only by host allowlist),

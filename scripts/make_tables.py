@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Scores every finished run and builds the results tables, with confidence intervals
+#               and paired comparisons.
+# Output: tables.md, results.csv, results.json in --out (default runs/tables/).
+# Pipeline stage: 7. Evaluate (final step: results tables).
+# ==================================================================================================
 """Score saved runs and write results tables (SPEC.md §10.3): Markdown, CSV, JSON.
 
     python scripts/make_tables.py                                   # all complete test runs under runs/

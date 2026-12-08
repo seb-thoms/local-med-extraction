@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash, Sebastian Thomas
+#
+# What it does: Combines the outputs of all chunks of a note, one entry per medication (deduplicated
+#               by drug name).
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 4. Merge.
+# ==================================================================================================
 """Merge chunk outputs (SPEC.md §6 step 4): one entry per medication, deduplicated by normalized drug name.
 
 Policy (proposed as D20):
