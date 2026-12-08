@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Tests for the OpenAI API backend, with a fake transport and a loopback server (no
+#               real API).
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Tests for medext.backends.openai_api (a fake transport, plus real HTTP against a loopback server; no real API)."""
 
 import json

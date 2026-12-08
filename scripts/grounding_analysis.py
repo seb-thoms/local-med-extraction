@@ -1,3 +1,13 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Explains why extracted values were not found in the note text, grouped into
+#               categories, for every run.
+# Output: Counts printed to the screen; per-value rows in
+#         data/processed/grounding/ungrounded_values.csv (gitignored).
+# Pipeline stage: 7. Evaluate (error analysis of the grounding step, E7).
+# ==================================================================================================
 """E7 grounding breakdown for every run in runs/ (see medext.eval.grounding_analysis).
 
     python scripts/grounding_analysis.py                  # all runs in runs/

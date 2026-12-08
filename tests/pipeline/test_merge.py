@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Tests for merging chunk outputs.
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 from medext.pipeline.merge import merge_outputs
 from medext.schema import ExtractionOutput
 

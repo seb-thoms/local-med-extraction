@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Tests for few-shot example loading (dev only).
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Tests for medext.prompts.fewshot (SPEC.md §5, §13): dev-only examples, completed gold, no committed note text."""
 
 import json

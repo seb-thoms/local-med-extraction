@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Tests for the Ollama backend, with a fake server on localhost.
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Tests for medext.backends.local (no real Ollama needed: fake transport and a fake HTTP server on localhost)."""
 
 import json

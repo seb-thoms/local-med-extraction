@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Calls the Claude API, refusing any dataset other than the public CASI and MTSamples.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (model backends) (cloud upper bound, E5 alternative).
+# ==================================================================================================
 """Cloud upper bound: Claude API (SPEC.md §4, hard rule 2).
 
 The ONLY module in the project that talks to an external network, and it refuses to run on anything except public,

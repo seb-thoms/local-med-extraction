@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Validates model output strictly against the schema; invalid output is recorded,
+#               never repaired.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (parse/validate step).
+# ==================================================================================================
 """Strict output parsing (SPEC.md §6 step 3).
 
 Validation is exactly `ExtractionOutput` (all five keys, lists are lists, status one of three, no extra keys).

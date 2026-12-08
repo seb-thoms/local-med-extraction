@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Loads the few-shot examples, drawn only from the CASI dev split.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 3. Extract (few-shot prompts, E2).
+# ==================================================================================================
 """Few-shot examples for the prompts (SPEC.md §5, §13).
 
 Rules enforced here, by API and not by convention:

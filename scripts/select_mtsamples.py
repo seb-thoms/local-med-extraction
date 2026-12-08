@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Chooses which MTSamples notes are labeled (fixed rules + seed) and splits them into
+#               labeling batches.
+# Output: Files in data/processed/mtsamples/ (selection, annotation sheet, Gemini upload batches).
+# Pipeline stage: Data preparation (one-off): MTSamples test labels (step 1).
+# ==================================================================================================
 """Select and assign the MTSamples notes we annotate (rules: src/medext/data/mtsamples_select.py, proposed D23).
 
     python scripts/select_mtsamples.py                 # writes data/processed/mtsamples/ (gitignored)

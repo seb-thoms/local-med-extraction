@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Rules and seed for choosing and assigning the MTSamples notes (used by
+#               scripts/select_mtsamples.py).
+# Output: None (library code, imported by other modules).
+# Pipeline stage: Data preparation (one-off): MTSamples test labels.
+# ==================================================================================================
 """MTSamples: choose the notes we annotate by hand (test only, SPEC.md §2.1, proposed D23).
 
 MTSamples has no medication labels, so we label a sample ourselves. Which notes get labeled is decided here, by

@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Builds the rule baseline's drug-name list from the openFDA NDC download plus CASI
+#               dev drug names.
+# Output: data/lexicons/rules_lexicon.txt (gitignored).
+# Pipeline stage: Setup for the rule baseline (E3); run once before scripts/run_rules.py.
+# ==================================================================================================
 """Build the rule baseline's drug lexicon from the openFDA NDC download + CASI dev gold (SPEC §7, D21).
 
     python scripts/build_rules_lexicon.py [--ndc PATH] [--out PATH]

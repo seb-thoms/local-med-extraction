@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Loads the 96 committed MTSamples notes and their Gemini silver labels into the
+#               unified example format.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 1. Load data (MTSamples, the out-of-distribution test set).
+# ==================================================================================================
 """MTSamples loader: the 96 committed notes + Gemini silver labels → unified `Example`s (SPEC.md §2, D23, D24).
 
 Reads the two committed files in `data/processed/mtsamples/` (how they were made: docs/MTSAMPLES_ANNOTATION.md):

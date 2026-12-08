@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Loads the two CASI medication tasks into the unified example format (released split,
+#               quarantine applied).
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 1. Load data (CASI, the main test set).
+# ==================================================================================================
 """CASI medication tasks.
 
 Implements SPEC.md §2.3–2.4 (unified format, released split) and §3.4 (mapping to the gold schema).

@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Gives access to the CASI dev examples only (quarantined snippet excluded), for
+#               prompt and rule development.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 1. Load data (dev split only).
+# ==================================================================================================
 """Development data access: CASI dev examples only, quarantine applied (SPEC.md §2.4).
 
 Code in prompts/, pipeline/, and backends/ (including the rule baseline) must import from this

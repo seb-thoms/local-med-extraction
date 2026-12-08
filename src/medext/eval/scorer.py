@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Matches predicted medications to gold ones and counts precision, recall and F1 per
+#               field.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 7. Evaluate.
+# ==================================================================================================
 """Scorer: compares system output with gold (SPEC.md §10.1, decisions D4, D5, D12–D14).
 
 Same code for every system; there is no system-specific logic here (hard rule 5).

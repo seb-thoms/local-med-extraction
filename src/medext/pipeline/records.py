@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Defines the per-example prediction record saved for every note.
+# Output: Lines of runs/<run_id>/predictions.jsonl, when written by pipeline/run.py.
+# Pipeline stage: 6. Save.
+# ==================================================================================================
 """Per-example prediction records (SPEC.md §9). One JSON object per line in `runs/<run_id>/predictions.jsonl`.
 
 `parsed` is the merged, schema-valid output (None if any chunk was invalid); `grounded` is the same with

@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Tests for the rule baseline's freeze check, in a throwaway git repo.
+# Output: Pass/fail test results only; writes nothing outside pytest's temporary folders.
+# Pipeline stage: Tests (pytest).
+# ==================================================================================================
 """Tests for the E3 runner's freeze check (scripts/run_rules.py, SPEC D29).
 
 The freeze check runs against a throwaway git repo in tmp_path, never against this checkout.
@@ -75,3 +83,30 @@ def test_missing_tag_refuses(run_rules, repo):
     with pytest.raises(SystemExit, match="does not exist"):
         run_rules.check_frozen()
 
+
+
+def _with_header(run_rules, body: str) -> str:
+    mark = run_rules.HEADER_MARK
+    return f"{mark}\n# Group: test\n# What it does: test\n{mark}\n{body}"
+
+
+def test_header_only_change_passes(run_rules, repo):
+    rel = "src/medext/backends/rules.py"
+    (repo / rel).write_text(_with_header(run_rules, f"# {rel}\n"), encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "add course header")
+    run_rules.check_frozen()  # no SystemExit
+
+
+def test_header_plus_code_change_refuses(run_rules, repo):
+    rel = "src/medext/backends/rules.py"
+    (repo / rel).write_text(_with_header(run_rules, f"# {rel}\nTUNED = True\n"), encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "header and a change")
+    with pytest.raises(SystemExit, match="rule files differ.*rules.py"):
+        run_rules.check_frozen()
+
+
+def test_strip_header_only_removes_a_leading_block(run_rules):
+    mark = run_rules.HEADER_MARK
+    assert run_rules.strip_header(f"{mark}\n# x\n{mark}\ncode\n") == "code\n"
+    assert run_rules.strip_header(f"code\n{mark}\n# x\n{mark}\n") == f"code\n{mark}\n# x\n{mark}\n"  # not at the top
+    assert run_rules.strip_header(f"{mark}\nno closing mark\n") == f"{mark}\nno closing mark\n"

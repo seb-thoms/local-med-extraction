@@ -1,3 +1,13 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Combines and checks the Gemini pre-labels for the MTSamples notes into one review
+#               sheet.
+# Output: data/processed/mtsamples/prelabels_combined.csv and notes_to_label.csv.
+# Pipeline stage: Data preparation (one-off): MTSamples test labels (step 2, after
+#                 select_mtsamples.py).
+# ==================================================================================================
 """Combine Gemini pre-labels into one checked review sheet (logic: src/medext/data/mtsamples_prelabel.py).
 
     python scripts/combine_gemini.py

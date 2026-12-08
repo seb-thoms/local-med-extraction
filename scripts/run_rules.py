@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Runs the rule-based baseline (E3) on the test sets, after checking the rules are
+#               still frozen.
+# Output: One folder per run in runs/<run_id>/ (metadata.json, predictions.jsonl).
+# Pipeline stage: Entry point for steps 1-6 for the rule-based system.
+# ==================================================================================================
 """Run E3, the rule-based baseline (SPEC.md §11), through the pipeline runner: runs/<run_id>/ like every other system.
 
     python scripts/run_rules.py                          # CASI test, both tasks (needs the freeze tag, see below)
@@ -5,7 +14,7 @@
 
 The rules are frozen before any test scoring (SPEC §7, D21, D29, hard rule 4): on the test split this script refuses
 to run unless the rule files (FROZEN_FILES) are identical to the commit tagged `rules-v1-frozen` and the working tree
-is clean. HEAD may be newer than the tag, so datasets added later (MTSamples) can be run with the same rules.
+is clean. Only the course-required header block at the top of a file is ignored (D33). HEAD may be newer than the tag, so datasets added later (MTSamples) can be run with the same rules.
 Needs the generated lexicon (`python scripts/build_rules_lexicon.py`); the lexicon file is not checked, and its sha256
 is recorded in every run's metadata (`prompt_hash`).
 Datasets without a loader yet are skipped with a message.
@@ -25,13 +34,37 @@ from medext.pipeline.run import DEFAULT_RUNS_DIR, REPO_ROOT, RunMismatch, RunSet
 
 FREEZE_TAG = f"{RULES_VERSION}-frozen"
 DATASETS = ("casi_status", "casi_attr", "mtsamples", "perturbation")
-# Files that define the rule system; on test they must match the freeze tag byte for byte (D29).
+# Files that define the rule system; on test they must match the freeze tag byte for byte, header aside (D29, D33).
 # normalize.py is included because the rules use normalize_drug to merge mentions of one drug.
 FROZEN_FILES = ("src/medext/backends/rules.py", "src/medext/backends/lexicon.py", "src/medext/eval/normalize.py")
+# The course-required file header (group names, description) sits between two of these lines at the top of a file. It
+# was added after the freeze, so it is removed before comparing; every other byte must still match the tag (D33).
+HEADER_MARK = "# " + "=" * 98
 
 
 def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def strip_header(text: str) -> str:
+    """`text` without a leading header block (first line HEADER_MARK, through the next HEADER_MARK line)."""
+    lines = text.splitlines(keepends=True)
+    if lines and lines[0].rstrip("\r\n") == HEADER_MARK:
+        for i in range(1, len(lines)):
+            if lines[i].rstrip("\r\n") == HEADER_MARK:
+                return "".join(lines[i + 1:])
+    return text
+
+
+def _changed_frozen_files() -> list[str]:
+    """Frozen files whose committed content, header removed, differs from the tagged freeze."""
+    changed = []
+    for rel in FROZEN_FILES:
+        frozen = subprocess.run(["git", "show", f"{FREEZE_TAG}:{rel}"], cwd=REPO_ROOT, capture_output=True, text=True)
+        current = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=REPO_ROOT, capture_output=True, text=True)
+        if frozen.returncode or current.returncode or strip_header(frozen.stdout) != strip_header(current.stdout):
+            changed.append(rel)
+    return changed
 
 
 def check_frozen() -> None:
@@ -42,9 +75,9 @@ def check_frozen() -> None:
         raise SystemExit(f"refusing to run on test: git tag {FREEZE_TAG!r} does not exist (freeze the rules first)")
     if _git("status", "--porcelain"):
         raise SystemExit("refusing to run on test: working tree is not clean")
-    changed = _git("diff", "--name-only", FREEZE_TAG, "--", *FROZEN_FILES)
+    changed = _changed_frozen_files()
     if changed:
-        files = ", ".join(changed.splitlines())
+        files = ", ".join(changed)
         raise SystemExit(f"refusing to run on test: rule files differ from the commit tagged {FREEZE_TAG!r}: {files}")
 
 

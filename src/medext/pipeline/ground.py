@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Flags extracted values that do not appear in the note, and keeps a copy of the
+#               output without them.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 5. Ground.
+# ==================================================================================================
 """Grounding check (SPEC.md §6 step 5, hard rule: report results with and without ungrounded values).
 
 A value is *grounded* if its normalized form appears in the note. The check is a surface match, not a clinical

@@ -21,6 +21,14 @@ Template:
 
 <!-- New entries go here, newest first. -->
 
+## 2026-12-08 — Swaroop — Course-required header in every code file (D33)
+- **What:** every `.py` file, the 4 configs, `environment.yml` and `pyproject.toml` now start with a header block: project,
+  group members, what the file does, its output, its pipeline stage. Prompt templates are excluded (their text is hashed into
+  `prompt_hash`). The rule freeze check now ignores exactly that header block; the code must still match `rules-v1-frozen`.
+  617 tests pass (3 new freeze-check tests).
+- **Files:** all code files (header only), `scripts/run_rules.py` (`strip_header`), `tests/scripts/test_run_rules.py`,
+  `SPEC.md` (§7, D33), `CLAUDE.md`, `WORKLOG.md`
+- **For others:** new code files need the header too (copy it from any `.py` file).
 ## 2026-12-08 — Swaroop — README: how to run the pipeline, start to finish
 - **What:** `README.md` rewritten as a run guide: env setup, data, Ollama Q4_K_M pulls, smoke test, E1/E2/E3/E5 commands and
   runner options, cloud key/allowlist/cache rules, scoring with `make_tables.py` / `grounding_analysis.py`, pipeline and folder

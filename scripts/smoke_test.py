@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Checks one model end to end on a made-up note: model call, JSON parsing, merging,
+#               grounding and scoring.
+# Output: A report printed to the screen; exit code 1 if the output was invalid.
+# Pipeline stage: Setup check before running experiments.
+# ==================================================================================================
 """Check that a model works end to end: synthetic note -> backend -> JSON -> merge -> grounding -> scorer.
 
     python scripts/smoke_test.py --model llama3.2:3b

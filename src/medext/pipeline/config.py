@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Reads an experiment TOML file from configs/ and expands it into the list of runs.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: 2-6. Extraction pipeline (setup).
+# ==================================================================================================
 """Experiment configs (SPEC.md §11): one TOML file per experiment in `configs/`, expanded into a grid of runs.
 
     models x prompting x stages x datasets  ->  one `RunSpec` per run (one model, one setting, one dataset)

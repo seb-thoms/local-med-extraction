@@ -1,3 +1,12 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Defines the medication schema (system output, gold labels, unified example) and
+#               generates its JSON Schema.
+# Output: None (library code, imported by other modules).
+# Pipeline stage: Shared by every stage: data loading, prompting, constrained decoding and scoring.
+# ==================================================================================================
 """The single definition of the extraction schema (SPEC.md §3, decisions D3–D8).
 
 Everything — prompts, constrained decoding, loaders, backends, fine-tuning targets, and the scorer —

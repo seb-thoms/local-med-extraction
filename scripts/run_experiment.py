@@ -1,3 +1,13 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Runs an experiment config: every model x prompting x stage x dataset combination it
+#               lists.
+# Output: One folder per run in runs/<run_id>/ (metadata.json, predictions.jsonl).
+# Pipeline stage: Entry point for steps 1-6 (load, chunk, extract, parse, merge, ground, save) for
+#                 the LLM systems.
+# ==================================================================================================
 """Run an experiment config (SPEC.md §11): every run in its grid, saved under runs/<run_id>/.
 
     python scripts/run_experiment.py configs/e1_zero_shot.toml

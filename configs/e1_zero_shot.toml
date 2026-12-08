@@ -1,3 +1,11 @@
+# ==================================================================================================
+# Project: Small Local LMs for Clinical Medication Extraction (NLP final project)
+# Group:   Celine Isaacs, Swaroop Nayak, Akash Deep Singh, Sebastian Thomas
+#
+# What it does: Defines experiment E1: the 6 local models, zero-shot, single- and two-stage.
+# Output: Read by scripts/run_experiment.py, which writes runs/<run_id>/ for every run listed.
+# Pipeline stage: Experiment configuration.
+# ==================================================================================================
 # E1 (SPEC §11): zero-shot, single-stage and two-stage, five small models + Llama 3.1 8B (reference).
 # Run all:           python scripts/run_experiment.py configs/e1_zero_shot.toml
 # One model only:    python scripts/run_experiment.py configs/e1_zero_shot.toml --only llama3.1-8b
