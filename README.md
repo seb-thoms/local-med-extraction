@@ -10,8 +10,7 @@ upper bound (public data only) and a rule-based baseline.
 
 - Final results (aggregates only): [docs/results/2026-12-06/tables.md](docs/results/2026-12-06/tables.md); 8B vs 3B paired
   tests: [docs/results/2026-12-06-sebastian-3b-vs-8b/tables.md](docs/results/2026-12-06-sebastian-3b-vs-8b/tables.md)
-- Technical spec and settled decisions (D1–D32): [SPEC.md](SPEC.md). Plan and owners: [PLAN.md](PLAN.md).
-  Change log: [WORKLOG.md](WORKLOG.md).
+- Full technical details (schema, scoring rules, design choices): [SPEC.md](SPEC.md).
 
 The steps below go from a fresh clone to a results table.
 
@@ -35,7 +34,8 @@ change to it, run `conda env update -f environment.yml --prune`.
 
 ## 2. Get the data
 
-Data is never committed. The only exception is the two MTSamples files in `data/processed/mtsamples/` (D24).
+Data is never committed. The only exception is the two MTSamples files in `data/processed/mtsamples/`: MTSamples is
+public, and its labels can't be regenerated, so the repo is the safest shared copy.
 [data/DATA.md](data/DATA.md) has the full instructions and checksums.
 
 | Dataset | What to do | Used for |
@@ -44,13 +44,14 @@ Data is never committed. The only exception is the two MTSamples files in `data/
 | MTSamples (out-of-distribution test) | Nothing: the 96 labeled notes and their silver labels are already in the repo | `mtsamples` |
 | openFDA NDC (rule-baseline lexicon only) | Download by hand (see DATA.md), unzip into `data/fda_ndc/`, then run `python scripts/build_rules_lexicon.py` | E3 |
 
-The scorer only sees each test set's released split: 100 test notes per CASI task and 96 MTSamples notes. n2c2 was not
-approved (D16), so no restricted data is used anywhere.
+The scorer only sees each test set's released split: 100 test notes per CASI task and 96 MTSamples notes. We also applied for
+the restricted n2c2 2018 dataset (for fine-tuning), but access was not granted, so the project uses public data only.
 
 ## 3. Pull the local models (Ollama)
 
 Start Ollama (`ollama serve`, or the desktop app) on `localhost:11434` and pull the explicit 4-bit tags. The default
-tags are not all 4-bit (D25).
+tags are not all 4-bit (for example, `llama3.2:1b` is 8-bit), and every reported result uses the same 4-bit
+quantization (Q4_K_M).
 
 ```bash
 for m in llama3.2:1b llama3.2:3b qwen2.5:1.5b qwen2.5:3b llama3.1:8b; do ollama pull $m-instruct-q4_K_M; done
@@ -70,16 +71,23 @@ grounded result, the time per note, and a score against the made-up gold.
 
 ## 5. Run the experiments
 
-Each experiment is a config in `configs/`. A config's grid is models × prompting × stage × dataset. Each combination is
-one run, saved to `runs/<run_id>/`, for example `runs/E1__llama3.2-3b-instruct-q4_K_M__zero_shot__single_stage__casi_attr__test/`.
+Each experiment is a config file in `configs/`. A config lists models, prompting styles, stages and datasets, and every
+combination of them is one run, saved to `runs/<run_id>/`. For example:
+`runs/E1__llama3.2-3b-instruct-q4_K_M__zero_shot__single_stage__casi_attr__test/`.
 
-| Exp. | System | Command |
+The experiment labels (E1, E2, ...) are the ones used in the results tables. E4 (an optional older Llama 2 7B model) and
+E6 (fine-tuning) were not run.
+
+| Label | What it tests | Command |
 |---|---|---|
-| E1 | 6 local models, zero-shot, single- and two-stage | `python scripts/run_experiment.py configs/e1_zero_shot.toml` |
-| E2 | same, few-shot (3 CASI dev examples) | `python scripts/run_experiment.py configs/e2_few_shot.toml` |
-| E3 | rule baseline (medSpaCy + regex) | `python scripts/run_rules.py --datasets casi_status casi_attr mtsamples` |
-| E5 | cloud upper bound, OpenAI (`gpt-6-luna`, the reported one, D32) | `python scripts/run_experiment.py configs/e5_gpt.toml --models gpt-6-luna` |
-| E5 | cloud upper bound, Claude (alternative, not reported) | `python scripts/run_experiment.py configs/e5_claude.toml --models <model id>` |
+| E1 | The 6 local models with instructions only (zero-shot), each in single-stage and two-stage mode | `python scripts/run_experiment.py configs/e1_zero_shot.toml` |
+| E2 | The same 6 models, with 3 worked examples from the CASI dev split added to the prompt (few-shot) | `python scripts/run_experiment.py configs/e2_few_shot.toml` |
+| E3 | The rule-based baseline: a drug-name list plus hand-written patterns, no language model | `python scripts/run_rules.py --datasets casi_status casi_attr mtsamples` |
+| E5 | A large cloud model (OpenAI `gpt-6-luna`), as a ceiling for what is achievable; zero- and few-shot | `python scripts/run_experiment.py configs/e5_gpt.toml --models gpt-6-luna` |
+| E5 (alt.) | The same with a Claude model instead; supported but not in the results | `python scripts/run_experiment.py configs/e5_claude.toml --models <model id>` |
+
+**Single-stage** means the model writes the JSON directly, restricted to the schema. **Two-stage** means the model first
+answers in free text, and a second call converts that answer into the JSON.
 
 Useful options for `run_experiment.py`:
 
@@ -93,9 +101,11 @@ python scripts/run_experiment.py configs/e1_zero_shot.toml --force              
 - **Resumable:** each example is saved as soon as it finishes. Press Ctrl-C and run the same command again to continue
   where it stopped. Finished runs are never repeated.
 - A run that fails (model not pulled, server down) doesn't stop the others. The exit code is 1 if any run failed.
-- The configs still list `perturbation`; those runs are skipped with a message because the set was cut (D31).
+- The configs still list `perturbation`; those runs are skipped with a message because that test set (edited
+  notes probing negation and status) was dropped for lack of time and never built.
 - **Rule baseline:** on the test split, `run_rules.py` refuses to run unless the rule files match the tag
-  `rules-v1-frozen` and the working tree is clean (D29). It needs the lexicon from step 2. The lexicon's sha256 is
+  `rules-v1-frozen` and there are no uncommitted changes. This keeps the rules fixed once they were
+  developed on the dev split, so they can't be tuned on test data. It needs the lexicon from step 2. The lexicon's sha256 is
   recorded in each run as `prompt_hash`; compare it with the value in DATA.md.
 - **Cloud runs (E5)** need an API key in the environment, never in a file: `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`.
   A gitignored `.env` loaded with `set -a; source .env; set +a` works. The backend refuses any dataset other than CASI
@@ -108,7 +118,8 @@ python scripts/run_experiment.py configs/e1_zero_shot.toml --force              
   python scripts/run_experiment.py configs/e5_gpt.toml --models gpt-6-luna
   ```
 
-  Some cloud models reject `temperature=0`. Each run records the settings actually used (D26, D28).
+  Some cloud models (including GPT-6 Luna) don't accept `temperature=0`, so they run at the API's default
+  temperature and their output can vary slightly between runs. Each run records the settings actually used.
 
 Each run folder holds `metadata.json` (model, quantization, prompt version and hash, git commit, settings, timings) and
 `predictions.jsonl`. `runs/` is gitignored. Share run folders by zipping them to the team drive, never through Git:
@@ -121,13 +132,20 @@ python scripts/make_tables.py                                         # every co
 python scripts/make_tables.py --experiment E1 E3 --dataset casi_attr  # a subset
 python scripts/make_tables.py --compare runs/<run_a> runs/<run_b>     # paired bootstrap of F1(A) - F1(B)
 python scripts/make_tables.py --out docs/results/<YYYY-MM-DD>         # final tables to commit (aggregates only)
-python scripts/grounding_analysis.py                                  # E7: why values were ungrounded, by category
+python scripts/grounding_analysis.py                                  # why extracted values weren't found in the note, by category
 ```
 
 `make_tables.py` writes `tables.md`, `results.csv` and `results.json`. They contain precision, recall and F1 per field
 and micro-averaged, with bootstrap 95% CIs, for relaxed and exact match, each with grounding off and on. They also give
 the valid-output rate, the hallucination (ungrounded) rate and seconds per note. The headline setting is relaxed match
-with grounding off. `--limit` runs and dev runs are listed but not scored. To rebuild the final table, put the 81 final
+with grounding off.
+
+- **Exact match** compares values as written. **Relaxed match** first ignores differences that don't change the
+  meaning, such as case, spacing, punctuation and standard abbreviations ("po" = "by mouth", "bid" = "twice daily").
+- **Grounding on** drops every extracted value that doesn't appear in the note text, which removes most made-up values.
+  **Grounding off** scores the model's output as it is.
+
+`--limit` runs and dev runs are listed but not scored. To rebuild the final table, put the 81 final
 run folders in one directory and run `make_tables.py --runs-dir <dir> --out <dir>` with the 86 `--compare` pairs listed
 in [docs/results/2026-12-06/tables.md](docs/results/2026-12-06/tables.md).
 
@@ -176,5 +194,5 @@ score = score_dataset(examples, preds, mode="relaxed")   # or "exact"
 - The extraction pipeline makes no network calls except to the local Ollama server. Cloud backends refuse anything
   other than CASI or MTSamples.
 - Prompts, few-shot examples and rules are developed on the dev split only, never on test.
-- Work on a branch `<name>/<topic>` and open a PR; a teammate approves it before it is merged (D18). Add a
-  `WORKLOG.md` entry in the same commit.
+- Work on a branch `<name>/<topic>` and open a PR; a teammate approves it before it is merged. Add a
+  short entry to `WORKLOG.md` (the team's change log) in the same commit.
