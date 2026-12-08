@@ -29,6 +29,13 @@ Template:
 - **Files:** all code files (header only), `scripts/run_rules.py` (`strip_header`), `tests/scripts/test_run_rules.py`,
   `SPEC.md` (§7, D33), `CLAUDE.md`, `WORKLOG.md`
 - **For others:** new code files need the header too (copy it from any `.py` file).
+## 2026-12-08 — Swaroop — README: how to run the pipeline, start to finish
+- **What:** `README.md` rewritten as a run guide: env setup, data, Ollama Q4_K_M pulls, smoke test, E1/E2/E3/E5 commands and
+  runner options, cloud key/allowlist/cache rules, scoring with `make_tables.py` / `grounding_analysis.py`, pipeline and folder
+  overview. Reflects D31 (perturbation cut) and D32 (GPT-6 Luna). Docs only, no code changes.
+- **Files:** `README.md`, `WORKLOG.md`
+- **For others:** `backends/rules.py` imports `loguru`, which isn't pinned in `environment.yml` (comes in via medspacy); worth
+  pinning.
 
 ## 2026-12-06 — Sebastian — Paired test: Llama 3.1 8B vs Llama 3.2 3B (supplement to the final table)
 - **What:** 12 paired comparisons (8B − 3B; zero/few-shot × single/two-stage × CASI attr, CASI status, MTSamples), same
